@@ -77,7 +77,7 @@ export default function YouScreen() {
           size="lg"
           className="h-14 w-full rounded-2xl"
           onPress={() => Alert.alert('Sign out', 'Sign out will be available after authentication is added.')}>
-          <Text className="text-base font-semibold">Sign out</Text>
+          <Text className="text-base font-semibold text-destructive">Sign out</Text>
         </Button>
       </ScrollView>
     </View>

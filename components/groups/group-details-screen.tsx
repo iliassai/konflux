@@ -23,9 +23,11 @@ const visibilityPreviews: Record<AvailabilityVisibility, string> = {
 export function GroupDetailsScreen({
   groupId,
   showCreatedToast = false,
+  showJoinedToast = false,
 }: {
   groupId: string;
   showCreatedToast?: boolean;
+  showJoinedToast?: boolean;
 }) {
   const router = useRouter();
   const [toastMessage, setToastMessage] = useState('');
@@ -48,10 +50,11 @@ export function GroupDetailsScreen({
 
   useEffect(() => {
     if (showCreatedToast) showToast('Group created successfully');
+    else if (showJoinedToast) showToast('You joined the group');
     return () => {
       if (toastTimer.current) clearTimeout(toastTimer.current);
     };
-  }, [showCreatedToast, showToast]);
+  }, [showCreatedToast, showJoinedToast, showToast]);
 
   const copyInviteLink = async () => {
     await Clipboard.setStringAsync(inviteLink);

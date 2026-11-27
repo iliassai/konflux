@@ -1,7 +1,7 @@
 import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
 import { useRouter } from 'expo-router';
-import { Alert, View } from 'react-native';
+import { View } from 'react-native';
 
 export function GroupActions() {
   const router = useRouter();
@@ -18,7 +18,7 @@ export function GroupActions() {
         variant="outline"
         size="lg"
         className="h-12 w-full rounded-xl"
-        onPress={() => Alert.alert('Join group', 'Joining with an invite code will be added later.')}>
+        onPress={() => router.push('/groups/join')}>
         <Text>Join with invite code</Text>
       </Button>
     </View>

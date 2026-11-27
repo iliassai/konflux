@@ -37,10 +37,13 @@ export function GroupList() {
   const memberships = useGroupStore((state) => state.memberships);
   const plans = useGroupStore((state) => state.plans);
   const votes = useGroupStore((state) => state.votes);
+  const joinedGroupIds = new Set(
+    memberships.filter((item) => item.userId === CURRENT_USER_ID).map((item) => item.groupId)
+  );
 
   const memberById = new Map(members.map((member) => [member.id, member]));
 
-  const cardData: GroupCardData[] = groups.map((group) => {
+  const cardData: GroupCardData[] = groups.filter((group) => joinedGroupIds.has(group.id)).map((group) => {
     const groupPlans = plans.filter((plan) => plan.groupId === group.id);
     const pendingVoteCount = groupPlans.filter((plan) =>
       plan.status === 'voting' &&
