@@ -53,11 +53,11 @@ export default function CalendarScreen() {
         )}
         <View className="gap-3">
           <Text className="text-xs font-medium uppercase tracking-widest text-muted-foreground">Events</Text>
-          <EventList />
+          <EventList date={selectedDate} />
         </View>
         <View className="gap-3">
           <Text className="text-xs font-medium uppercase tracking-widest text-muted-foreground">To do</Text>
-          <TodoList />
+          <TodoList date={selectedDate} />
         </View>
         </ScrollView>
         <FloatingActionButton accessibilityLabel="Add event or to-do" />

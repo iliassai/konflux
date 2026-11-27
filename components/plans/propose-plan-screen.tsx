@@ -1,6 +1,6 @@
 import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
-import { useGroupStore } from '@/lib/group-store';
+import { CURRENT_USER_ID, useGroupStore } from '@/lib/group-store';
 import DateTimePicker from '@expo/ui/community/datetime-picker';
 import { router } from 'expo-router';
 import { ChevronLeft } from 'lucide-react-native';
@@ -25,8 +25,12 @@ function SectionLabel({ children }: { children: string }) {
 
 export function ProposePlanScreen() {
   const { theme } = useUniwind();
-  const groups = useGroupStore((state) => state.groups);
-  const [title, setTitle] = useState('Valorant night');
+  const allGroups = useGroupStore((state) => state.groups);
+  const memberships = useGroupStore((state) => state.memberships);
+  const groups = allGroups.filter((group) =>
+    memberships.some((membership) => membership.groupId === group.id && membership.userId === CURRENT_USER_ID)
+  );
+  const [title, setTitle] = useState('');
   const [groupId, setGroupId] = useState(groups[0]?.id ?? '');
   const [duration, setDuration] = useState<DurationChoice>('2 h');
   const [customHours, setCustomHours] = useState('');
@@ -34,6 +38,15 @@ export function ProposePlanScreen() {
   const [toDate, setToDate] = useState(() => addDays(new Date(), 7));
   const [activeDateField, setActiveDateField] = useState<DateField | null>(null);
   const [draftDate, setDraftDate] = useState(new Date());
+  const customDurationIsValid = duration !== 'Custom' ||
+    (Number.isFinite(Number(customHours)) && Number(customHours) > 0);
+  const isFormValid = Boolean(
+    title.trim() &&
+    groups.some((group) => group.id === groupId) &&
+    duration &&
+    customDurationIsValid &&
+    fromDate.getTime() <= toDate.getTime()
+  );
 
   const pickerAccentColor = theme === 'dark' ? '#88C0D0' : '#49688E';
 
@@ -54,18 +67,7 @@ export function ProposePlanScreen() {
   };
 
   const findFreeSlots = () => {
-    if (!title.trim()) {
-      Alert.alert('Add an activity', 'Enter a name for this plan to continue.');
-      return;
-    }
-    if (!groupId) {
-      Alert.alert('Choose a group', 'Select the group you want to plan with.');
-      return;
-    }
-    if (duration === 'Custom' && (!Number.isFinite(Number(customHours)) || Number(customHours) <= 0)) {
-      Alert.alert('Enter a duration', 'Add a custom duration in hours.');
-      return;
-    }
+    if (!isFormValid) return;
     Alert.alert('Step 1 complete', 'Free-slot results will be added in Step 2.');
   };
 
@@ -155,6 +157,7 @@ export function ProposePlanScreen() {
         <Button
           size="lg"
           className="h-14 w-full rounded-2xl"
+          disabled={!isFormValid}
           onPress={findFreeSlots}>
           <Text className="text-base font-semibold">Find free slots</Text>
         </Button>
