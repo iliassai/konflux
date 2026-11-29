@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { CURRENT_USER_ID } from '@/lib/group-store';
 
 export type PlanStatus = 'draft' | 'voting' | 'confirmed' | 'cancelled';
 
@@ -17,6 +18,7 @@ export type PlanResponse = {
 export type Plan = {
   id: string;
   groupId: string;
+  createdBy: string;
   title: string;
   durationMinutes: number;
   status: PlanStatus;
@@ -41,6 +43,13 @@ function nextWeekdaySlot(dayOfWeek: number, hour: number, durationMinutes: numbe
 type PlanStore = {
   plans: Plan[];
   responses: PlanResponse[];
+  createProposal: (input: {
+    groupId: string;
+    title: string;
+    durationMinutes: number;
+    slots: PlanSlot[];
+  }) => Plan;
+  submitVote: (planId: string, memberId: string, availableSlotIds: string[]) => void;
 };
 
 const valorantSlots = [
@@ -49,11 +58,12 @@ const valorantSlots = [
 ];
 const confirmedSlot = nextWeekdaySlot(0, 12, 90);
 
-export const usePlanStore = create<PlanStore>(() => ({
+export const usePlanStore = create<PlanStore>((set) => ({
   plans: [
     {
       id: 'valorant-night',
       groupId: 'gaming-crew',
+      createdBy: 'sam',
       title: 'Valorant night',
       durationMinutes: 120,
       status: 'voting',
@@ -62,6 +72,7 @@ export const usePlanStore = create<PlanStore>(() => ({
     {
       id: 'group-project-sync',
       groupId: 'study-group',
+      createdBy: CURRENT_USER_ID,
       title: 'Group project sync',
       durationMinutes: 60,
       status: 'draft',
@@ -70,6 +81,7 @@ export const usePlanStore = create<PlanStore>(() => ({
     {
       id: 'family-lunch',
       groupId: 'family',
+      createdBy: 'mona',
       title: 'Family lunch',
       durationMinutes: 90,
       status: 'confirmed',
@@ -79,7 +91,39 @@ export const usePlanStore = create<PlanStore>(() => ({
   ],
   responses: [
     { planId: 'valorant-night', memberId: 'sam', availableSlotIds: [valorantSlots[0].id] },
-    { planId: 'valorant-night', memberId: 'omar', availableSlotIds: valorantSlots.map((slot) => slot.id) },
-    { planId: 'valorant-night', memberId: 'hana', availableSlotIds: [valorantSlots[1].id] },
   ],
+  createProposal: ({ groupId, title, durationMinutes, slots }) => {
+    const plan: Plan = {
+      id: `plan-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+      groupId,
+      createdBy: CURRENT_USER_ID,
+      title: title.trim(),
+      durationMinutes,
+      status: 'voting',
+      slots,
+    };
+    set((state) => ({
+      plans: [...state.plans, plan],
+      responses: [...state.responses, {
+        planId: plan.id,
+        memberId: CURRENT_USER_ID,
+        availableSlotIds: slots.map((slot) => slot.id),
+      }],
+    }));
+    return plan;
+  },
+  submitVote: (planId, memberId, availableSlotIds) =>
+    set((state) => {
+      const plan = state.plans.find((item) => item.id === planId);
+      if (!plan || plan.status !== 'voting') return state;
+      const validSlotIds = availableSlotIds.filter((slotId) => plan.slots.some((slot) => slot.id === slotId));
+      const response: PlanResponse = { planId, memberId, availableSlotIds: validSlotIds };
+      const hasResponse = state.responses.some((item) => item.planId === planId && item.memberId === memberId);
+
+      return {
+        responses: hasResponse
+          ? state.responses.map((item) => item.planId === planId && item.memberId === memberId ? response : item)
+          : [...state.responses, response],
+      };
+    }),
 }));

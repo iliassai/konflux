@@ -13,6 +13,7 @@ export function PlanList({ view }: { view: PlanListView }) {
   const plans = usePlanStore((state) => state.plans);
   const responses = usePlanStore((state) => state.responses);
   const groups = useGroupStore((state) => state.groups);
+  const memberships = useGroupStore((state) => state.memberships);
 
   const planData: PlanCardData[] = plans
     .filter((plan) => view === 'confirmed'
@@ -28,7 +29,12 @@ export function PlanList({ view }: { view: PlanListView }) {
         plan,
         groupName: group?.name ?? 'Group',
         answeredCount,
-        memberCount: group?.memberIds.length ?? 0,
+        memberCount: group
+          ? new Set([
+              ...group.memberIds,
+              ...memberships.filter((membership) => membership.groupId === group.id).map((membership) => membership.userId),
+            ]).size
+          : 0,
       };
     });
 

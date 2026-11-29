@@ -1,11 +1,12 @@
 import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
 import { CURRENT_USER_ID, useGroupStore } from '@/lib/group-store';
+import { toCalendarDateKey } from '@/lib/calendar-dates';
 import DateTimePicker from '@expo/ui/community/datetime-picker';
 import { router } from 'expo-router';
 import { ChevronLeft } from 'lucide-react-native';
 import { useState } from 'react';
-import { Alert, Modal, Platform, Pressable, ScrollView, TextInput, View } from 'react-native';
+import { Modal, Platform, Pressable, ScrollView, TextInput, View } from 'react-native';
 import { useUniwind } from 'uniwind';
 import { ProposalChoiceChip } from './proposal-choice-chip';
 import { ProposalDateField } from './proposal-date-field';
@@ -17,6 +18,12 @@ function addDays(date: Date, days: number) {
   const next = new Date(date);
   next.setDate(next.getDate() + days);
   return next;
+}
+
+function dateDifferenceInDays(from: Date, to: Date) {
+  const start = new Date(from.getFullYear(), from.getMonth(), from.getDate()).getTime();
+  const end = new Date(to.getFullYear(), to.getMonth(), to.getDate()).getTime();
+  return Math.round((end - start) / 86_400_000);
 }
 
 function SectionLabel({ children }: { children: string }) {
@@ -39,13 +46,14 @@ export function ProposePlanScreen() {
   const [activeDateField, setActiveDateField] = useState<DateField | null>(null);
   const [draftDate, setDraftDate] = useState(new Date());
   const customDurationIsValid = duration !== 'Custom' ||
-    (Number.isFinite(Number(customHours)) && Number(customHours) > 0);
+    (Number.isFinite(Number(customHours)) && Number(customHours) >= 0.5 && Number(customHours) <= 12);
+  const dateRangeIsValid = fromDate.getTime() <= toDate.getTime() && dateDifferenceInDays(fromDate, toDate) <= 30;
   const isFormValid = Boolean(
     title.trim() &&
     groups.some((group) => group.id === groupId) &&
     duration &&
     customDurationIsValid &&
-    fromDate.getTime() <= toDate.getTime()
+    dateRangeIsValid
   );
 
   const pickerAccentColor = theme === 'dark' ? '#88C0D0' : '#49688E';
@@ -68,7 +76,19 @@ export function ProposePlanScreen() {
 
   const findFreeSlots = () => {
     if (!isFormValid) return;
-    Alert.alert('Step 1 complete', 'Free-slot results will be added in Step 2.');
+    const durationMinutes = duration === 'Custom'
+      ? Math.round(Number(customHours) * 60)
+      : Number.parseInt(duration, 10) * 60;
+    router.push({
+      pathname: '/plans/proposal-results',
+      params: {
+        title: title.trim(),
+        groupId,
+        durationMinutes: String(durationMinutes),
+        fromDate: toCalendarDateKey(fromDate),
+        toDate: toCalendarDateKey(toDate),
+      },
+    });
   };
 
   return (
@@ -132,14 +152,19 @@ export function ProposePlanScreen() {
             ))}
           </View>
           {duration === 'Custom' ? (
-            <TextInput
-              accessibilityLabel="Custom duration in hours"
-              value={customHours}
-              onChangeText={setCustomHours}
-              placeholder="Hours"
-              keyboardType="decimal-pad"
-              className="h-12 rounded-xl border border-border bg-card px-4 text-base text-foreground"
-            />
+            <View className="gap-1">
+              <TextInput
+                accessibilityLabel="Custom duration in hours"
+                value={customHours}
+                onChangeText={setCustomHours}
+                placeholder="Hours (0.5–12)"
+                keyboardType="decimal-pad"
+                className="h-12 rounded-xl border border-border bg-card px-4 text-base text-foreground"
+              />
+              {!customDurationIsValid && customHours ? (
+                <Text className="text-xs text-destructive">Enter a duration between 0.5 and 12 hours.</Text>
+              ) : null}
+            </View>
           ) : null}
         </View>
 
@@ -149,7 +174,7 @@ export function ProposePlanScreen() {
         </View>
 
         <Text className="text-sm leading-5 text-muted-foreground">
-          Slots come from busy blocks only. Nobody&apos;s details are shown.
+          Search up to 30 days ahead. Busy blocks and confirmed plans are checked; nobody&apos;s event details are shown.
         </Text>
       </ScrollView>
 
@@ -169,8 +194,8 @@ export function ProposePlanScreen() {
           value={activeDateField === 'from' ? fromDate : toDate}
           mode="date"
           presentation="dialog"
-          minimumDate={activeDateField === 'to' ? fromDate : undefined}
-          maximumDate={activeDateField === 'from' ? toDate : undefined}
+          minimumDate={activeDateField === 'to' ? fromDate : new Date()}
+          maximumDate={activeDateField === 'from' ? toDate : addDays(fromDate, 30)}
           accentColor={pickerAccentColor}
           themeVariant="light"
           onValueChange={(_, selectedDate) => saveDate(selectedDate)}
@@ -207,8 +232,8 @@ export function ProposePlanScreen() {
                 value={draftDate}
                 mode="date"
                 display="spinner"
-                minimumDate={activeDateField === 'to' ? fromDate : undefined}
-                maximumDate={activeDateField === 'from' ? toDate : undefined}
+                minimumDate={activeDateField === 'to' ? fromDate : new Date()}
+                maximumDate={activeDateField === 'from' ? toDate : addDays(fromDate, 30)}
                 accentColor={pickerAccentColor}
                 themeVariant="light"
                 locale="en_GB"

@@ -7,6 +7,7 @@ export type CalendarEvent = {
   title: string;
   detail: string;
   time: string;
+  durationMinutes: number;
   color: string;
 };
 
@@ -22,6 +23,7 @@ export const useEventStore = create<EventStore>(() => ({
       title: 'Algorithms lecture',
       detail: 'Room B12',
       time: '09:00',
+      durationMinutes: 90,
       color: '#5E81AC',
     },
     {
@@ -30,6 +32,7 @@ export const useEventStore = create<EventStore>(() => ({
       title: 'Study group',
       detail: 'Library · titles visible to Group of study of ....',
       time: '14:00',
+      durationMinutes: 120,
       color: '#A3BE8C',
     },
     {
@@ -38,6 +41,7 @@ export const useEventStore = create<EventStore>(() => ({
       title: 'Project review',
       detail: 'Room C04',
       time: '11:30',
+      durationMinutes: 60,
       color: '#B48EAD',
     },
   ],
