@@ -7,10 +7,12 @@ import { useRouter } from 'expo-router';
 import { ChevronLeft, Copy } from 'lucide-react-native';
 import { useRef, useState } from 'react';
 import { Alert, KeyboardAvoidingView, Platform, Pressable, ScrollView, TextInput, View } from 'react-native';
+import { useUniwind } from 'uniwind';
 
 const INVITE_BASE_URL = 'https://konflux.app/g/';
 
 export default function JoinGroupScreen() {
+  const { theme } = useUniwind();
   const router = useRouter();
   const [inviteInput, setInviteInput] = useState('');
   const joinGroup = useGroupStore((state) => state.joinGroup);
@@ -84,6 +86,7 @@ export default function JoinGroupScreen() {
             value={inviteInput}
             onChangeText={setInviteInput}
             placeholder="Paste invite link or code"
+            placeholderTextColor={theme === 'dark' ? '#A6AFC0' : '#5D6982'}
             autoCapitalize="characters"
             autoCorrect={false}
             returnKeyType="go"

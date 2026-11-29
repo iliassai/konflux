@@ -13,9 +13,10 @@ export type CalendarEvent = {
 
 type EventStore = {
   events: CalendarEvent[];
+  addEvent: (input: Omit<CalendarEvent, 'id' | 'color'>) => void;
 };
 
-export const useEventStore = create<EventStore>(() => ({
+export const useEventStore = create<EventStore>((set) => ({
   events: [
     {
       id: 'event-1',
@@ -45,4 +46,15 @@ export const useEventStore = create<EventStore>(() => ({
       color: '#B48EAD',
     },
   ],
+  addEvent: (input) =>
+    set((state) => ({
+      events: [
+        ...state.events,
+        {
+          ...input,
+          id: `event-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+          color: '#5E81AC',
+        },
+      ],
+    })),
 }));

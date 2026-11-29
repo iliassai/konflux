@@ -9,6 +9,7 @@ import { VotePromptCard } from '@/components/events/vote-prompt-card';
 import { FloatingActionButton } from '@/components/ui/floating-action-button';
 import { MonthDateSelector } from '@/components/calendar/month-date-selector';
 import { PlanVoteModal } from '@/components/events/plan-vote-modal';
+import { CalendarItemComposer } from '@/components/calendar/calendar-item-composer';
 import { CURRENT_USER_ID, useGroupStore } from '@/lib/group-store';
 import { usePlanStore } from '@/lib/plan-store';
 import Animated, {
@@ -21,6 +22,7 @@ export default function CalendarScreen() {
   const [selectedDate, setSelectedDate] = useState(() => new Date());
   const [view, setView] = useState<CalendarView>('week');
   const [activeVotePlanId, setActiveVotePlanId] = useState<string | null>(null);
+  const [isAddItemVisible, setIsAddItemVisible] = useState(false);
   const plans = usePlanStore((state) => state.plans);
   const responses = usePlanStore((state) => state.responses);
   const groups = useGroupStore((state) => state.groups);
@@ -92,7 +94,15 @@ export default function CalendarScreen() {
           <TodoList date={selectedDate} />
         </View>
         </ScrollView>
-        <FloatingActionButton accessibilityLabel="Add event or to-do" />
+        <FloatingActionButton
+          accessibilityLabel="Add event or to-do"
+          onPress={() => setIsAddItemVisible(true)}
+        />
+        <CalendarItemComposer
+          visible={isAddItemVisible}
+          selectedDate={selectedDate}
+          onClose={() => setIsAddItemVisible(false)}
+        />
         <PlanVoteModal
           plan={plans.find((plan) => plan.id === activeVotePlanId) ?? null}
           groupName={activeVoteGroup?.name ?? 'Group'}

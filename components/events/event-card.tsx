@@ -14,7 +14,7 @@ export function EventCard({ event }: EventCardProps) {
         <View className="h-11 w-1 rounded-full" style={{ backgroundColor: event.color }} />
         <View className="flex-1 gap-0.5">
           <Text className="font-semibold">{event.title}</Text>
-          <Text className="text-sm text-muted-foreground">{event.detail}</Text>
+          {event.detail ? <Text className="text-sm text-muted-foreground">{event.detail}</Text> : null}
         </View>
         <Text className="text-sm text-muted-foreground">{event.time}</Text>
       </CardContent>

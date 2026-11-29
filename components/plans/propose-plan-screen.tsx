@@ -57,6 +57,7 @@ export function ProposePlanScreen() {
   );
 
   const pickerAccentColor = theme === 'dark' ? '#88C0D0' : '#49688E';
+  const pickerThemeVariant = theme === 'dark' ? 'dark' : 'light';
 
   const openDatePicker = (field: DateField) => {
     setDraftDate(field === 'from' ? fromDate : toDate);
@@ -120,6 +121,7 @@ export function ProposePlanScreen() {
             value={title}
             onChangeText={setTitle}
             placeholder="What are you planning?"
+            placeholderTextColor={theme === 'dark' ? '#A6AFC0' : '#5D6982'}
             returnKeyType="done"
             className="h-14 rounded-2xl border border-border bg-card px-4 text-base font-medium text-foreground"
           />
@@ -158,6 +160,7 @@ export function ProposePlanScreen() {
                 value={customHours}
                 onChangeText={setCustomHours}
                 placeholder="Hours (0.5–12)"
+                placeholderTextColor={theme === 'dark' ? '#A6AFC0' : '#5D6982'}
                 keyboardType="decimal-pad"
                 className="h-12 rounded-xl border border-border bg-card px-4 text-base text-foreground"
               />
@@ -197,7 +200,7 @@ export function ProposePlanScreen() {
           minimumDate={activeDateField === 'to' ? fromDate : new Date()}
           maximumDate={activeDateField === 'from' ? toDate : addDays(fromDate, 30)}
           accentColor={pickerAccentColor}
-          themeVariant="light"
+          themeVariant={pickerThemeVariant}
           onValueChange={(_, selectedDate) => saveDate(selectedDate)}
           onDismiss={() => setActiveDateField(null)}
         />
@@ -216,7 +219,7 @@ export function ProposePlanScreen() {
             className="flex-1 items-center justify-center bg-black/30 px-5">
             <Pressable
               onPress={(event) => event.stopPropagation()}
-              className="w-full max-w-sm rounded-2xl bg-white px-3 pb-5 pt-4">
+              className="w-full max-w-sm rounded-2xl bg-background px-3 pb-5 pt-4">
               <View className="flex-row items-center justify-between px-5 pb-2">
                 <Pressable accessibilityRole="button" onPress={() => setActiveDateField(null)}>
                   <Text className="text-base text-muted-foreground">Cancel</Text>
@@ -235,7 +238,7 @@ export function ProposePlanScreen() {
                 minimumDate={activeDateField === 'to' ? fromDate : new Date()}
                 maximumDate={activeDateField === 'from' ? toDate : addDays(fromDate, 30)}
                 accentColor={pickerAccentColor}
-                themeVariant="light"
+                themeVariant={pickerThemeVariant}
                 locale="en_GB"
                 onValueChange={(_, selectedDate) => setDraftDate(selectedDate)}
               />

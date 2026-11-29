@@ -4,6 +4,7 @@ import { useGroupStore, type AvailabilityVisibility } from '@/lib/group-store';
 import { router } from 'expo-router';
 import { ChevronLeft } from 'lucide-react-native';
 import { useRef, useState } from 'react';
+import { useUniwind } from 'uniwind';
 import {
   Alert,
   KeyboardAvoidingView,
@@ -20,6 +21,7 @@ function SectionLabel({ children }: { children: string }) {
 }
 
 export function CreateGroupScreen() {
+  const { theme } = useUniwind();
   const createGroup = useGroupStore((state) => state.createGroup);
   const [name, setName] = useState('');
   const [visibility, setVisibility] = useState<AvailabilityVisibility>('busy_only');
@@ -72,6 +74,7 @@ export function CreateGroupScreen() {
             value={name}
             onChangeText={setName}
             placeholder="e.g. Gaming crew"
+            placeholderTextColor={theme === 'dark' ? '#A6AFC0' : '#5D6982'}
             maxLength={40}
             returnKeyType="done"
             className="h-14 rounded-2xl border border-border bg-card px-4 text-base font-medium text-foreground"
