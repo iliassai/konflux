@@ -1,5 +1,6 @@
 import { create } from 'zustand';
-import { CURRENT_USER_ID } from '@/lib/group-store';
+import { CURRENT_USER_ID, useGroupStore } from '@/lib/group-store';
+import { useEventStore } from '@/lib/event-store';
 
 export type PlanStatus = 'draft' | 'voting' | 'confirmed' | 'cancelled';
 
@@ -50,6 +51,7 @@ type PlanStore = {
     slots: PlanSlot[];
   }) => Plan;
   submitVote: (planId: string, memberId: string, availableSlotIds: string[]) => void;
+  confirmPlan: (planId: string, slotId: string, memberId: string) => boolean;
 };
 
 const valorantSlots = [
@@ -57,6 +59,15 @@ const valorantSlots = [
   nextWeekdaySlot(6, 20, 120),
 ];
 const confirmedSlot = nextWeekdaySlot(0, 12, 90);
+
+function isGroupMember(groupId: string, memberId: string) {
+  const { groups, memberships } = useGroupStore.getState();
+  const group = groups.find((item) => item.id === groupId);
+  return Boolean(
+    group?.memberIds.includes(memberId) ||
+    memberships.some((membership) => membership.groupId === groupId && membership.userId === memberId)
+  );
+}
 
 export const usePlanStore = create<PlanStore>((set) => ({
   plans: [
@@ -115,7 +126,7 @@ export const usePlanStore = create<PlanStore>((set) => ({
   submitVote: (planId, memberId, availableSlotIds) =>
     set((state) => {
       const plan = state.plans.find((item) => item.id === planId);
-      if (!plan || plan.status !== 'voting') return state;
+      if (!plan || plan.status !== 'voting' || !isGroupMember(plan.groupId, memberId)) return state;
       const validSlotIds = availableSlotIds.filter((slotId) => plan.slots.some((slot) => slot.id === slotId));
       const response: PlanResponse = { planId, memberId, availableSlotIds: validSlotIds };
       const hasResponse = state.responses.some((item) => item.planId === planId && item.memberId === memberId);
@@ -126,4 +137,27 @@ export const usePlanStore = create<PlanStore>((set) => ({
           : [...state.responses, response],
       };
     }),
+  confirmPlan: (planId, slotId, memberId) => {
+    const state = usePlanStore.getState();
+    const plan = state.plans.find((item) => item.id === planId);
+    if (!plan || plan.status !== 'voting' || plan.createdBy !== memberId || !isGroupMember(plan.groupId, memberId)) return false;
+    const slot = plan.slots.find((item) => item.id === slotId);
+    if (!slot) return false;
+    const group = useGroupStore.getState().groups.find((item) => item.id === plan.groupId);
+
+    set((current) => ({
+      plans: current.plans.map((item) => item.id === planId
+        ? { ...item, status: 'confirmed', confirmedSlotId: slotId }
+        : item),
+    }));
+    useEventStore.getState().addConfirmedPlanEvent({
+      planId,
+      groupId: plan.groupId,
+      title: plan.title,
+      groupName: group?.name ?? 'Group',
+      startsAt: slot.startsAt,
+      durationMinutes: plan.durationMinutes,
+    });
+    return true;
+  },
 }));

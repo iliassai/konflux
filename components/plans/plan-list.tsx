@@ -3,6 +3,7 @@ import type { PlanListView } from '@/components/plans/plan-view-toggle';
 import { Text } from '@/components/ui/text';
 import { useGroupStore } from '@/lib/group-store';
 import { usePlanStore } from '@/lib/plan-store';
+import { useRouter } from 'expo-router';
 import { FlatList, View } from 'react-native';
 
 function PlanSeparator() {
@@ -10,6 +11,7 @@ function PlanSeparator() {
 }
 
 export function PlanList({ view }: { view: PlanListView }) {
+  const router = useRouter();
   const plans = usePlanStore((state) => state.plans);
   const responses = usePlanStore((state) => state.responses);
   const groups = useGroupStore((state) => state.groups);
@@ -42,7 +44,12 @@ export function PlanList({ view }: { view: PlanListView }) {
     <FlatList
       data={planData}
       keyExtractor={(item) => item.plan.id}
-      renderItem={({ item }) => <PlanCard data={item} />}
+      renderItem={({ item }) => (
+        <PlanCard
+          data={item}
+          onPress={() => router.push({ pathname: '/plans/[planId]', params: { planId: item.plan.id } })}
+        />
+      )}
       ItemSeparatorComponent={PlanSeparator}
       showsVerticalScrollIndicator={false}
       contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 16 }}

@@ -1,7 +1,7 @@
 import { Card } from '@/components/ui/card';
 import { Text } from '@/components/ui/text';
 import type { Plan, PlanSlot } from '@/lib/plan-store';
-import { View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 export type PlanCardData = {
   plan: Plan;
@@ -22,7 +22,7 @@ function formatSlot(slot: PlanSlot) {
   return `${weekday} ${time}`;
 }
 
-export function PlanCard({ data }: { data: PlanCardData }) {
+export function PlanCard({ data, onPress }: { data: PlanCardData; onPress: () => void }) {
   const { plan, groupName, answeredCount, memberCount } = data;
   const confirmedSlot = plan.slots.find((slot) => slot.id === plan.confirmedSlotId);
   const statusLabel = plan.status === 'voting'
@@ -39,7 +39,7 @@ export function PlanCard({ data }: { data: PlanCardData }) {
         : 'Confirmed';
 
   return (
-    <View className="gap-1.5">
+    <Pressable accessibilityRole="button" accessibilityLabel={`View ${plan.title}`} onPress={onPress} className="gap-1.5 active:opacity-80">
       <Card className="flex-row items-center justify-between gap-3 rounded-xl border border-border bg-card px-3 py-3 shadow-none">
         <View className="flex-1 gap-0.5">
           <Text className="text-base font-semibold" numberOfLines={1}>{plan.title}</Text>
@@ -50,6 +50,6 @@ export function PlanCard({ data }: { data: PlanCardData }) {
         <Text className="text-sm font-semibold text-muted-foreground">{statusLabel}</Text>
       </Card>
       <Text className="px-1 text-sm text-muted-foreground">{summary}</Text>
-    </View>
+    </Pressable>
   );
 }

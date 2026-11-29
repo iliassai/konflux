@@ -4,6 +4,8 @@ import { addDays, toCalendarDateKey } from '@/lib/calendar-dates';
 export type CalendarEvent = {
   id: string;
   date: string;
+  groupId?: string;
+  planId?: string;
   title: string;
   detail: string;
   time: string;
@@ -14,6 +16,14 @@ export type CalendarEvent = {
 type EventStore = {
   events: CalendarEvent[];
   addEvent: (input: Omit<CalendarEvent, 'id' | 'color'>) => void;
+  addConfirmedPlanEvent: (input: {
+    planId: string;
+    groupId: string;
+    title: string;
+    groupName: string;
+    startsAt: string;
+    durationMinutes: number;
+  }) => void;
 };
 
 export const useEventStore = create<EventStore>((set) => ({
@@ -57,4 +67,25 @@ export const useEventStore = create<EventStore>((set) => ({
         },
       ],
     })),
+  addConfirmedPlanEvent: (input) =>
+    set((state) => {
+      if (state.events.some((event) => event.planId === input.planId)) return state;
+      const startsAt = new Date(input.startsAt);
+      return {
+        events: [
+          ...state.events,
+          {
+            id: `plan-event-${input.planId}`,
+            planId: input.planId,
+            groupId: input.groupId,
+            date: toCalendarDateKey(startsAt),
+            title: input.title,
+            detail: `${input.groupName} · confirmed plan`,
+            time: `${String(startsAt.getHours()).padStart(2, '0')}:${String(startsAt.getMinutes()).padStart(2, '0')}`,
+            durationMinutes: input.durationMinutes,
+            color: '#5E81AC',
+          },
+        ],
+      };
+    }),
 }));
