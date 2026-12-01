@@ -4,14 +4,18 @@ import { PreferenceCard } from '@/components/you/preference-card';
 import { ProfileRow } from '@/components/you/profile-row';
 import { ThemeSelector, type AppTheme } from '@/components/you/theme-selector';
 import { Button } from '@/components/ui/button';
+import { Icon } from '@/components/ui/icon';
 import { Text } from '@/components/ui/text';
 import { ScreenHeading } from '@/components/ui/screen-heading';
 import type { AvailabilityVisibility } from '@/lib/group-store';
 import { Uniwind, useUniwind } from 'uniwind';
+import { ChevronRight } from 'lucide-react-native';
+import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Alert, ScrollView, View } from 'react-native';
 
 export default function YouScreen() {
+  const router = useRouter();
   const { theme, hasAdaptiveThemes } = useUniwind();
   const [calendarImportEnabled, setCalendarImportEnabled] = useState(true);
   const [notificationsEnabled, setNotificationsEnabled] = useState(true);
@@ -53,6 +57,7 @@ export default function YouScreen() {
             description="Today's agenda"
             value={widgetEnabled}
             onValueChange={setWidgetEnabled}
+            switchStyle="rnr"
           />
         </View>
 
@@ -78,6 +83,14 @@ export default function YouScreen() {
           className="h-14 w-full rounded-2xl"
           onPress={() => Alert.alert('Sign out', 'Sign out will be available after authentication is added.')}>
           <Text className="text-base font-semibold text-destructive">Sign out</Text>
+        </Button>
+
+        <Button
+          variant="outline"
+          className="h-12 w-full justify-between rounded-xl"
+          onPress={() => router.push('/you/button-variants')}>
+          <Text className="text-sm font-semibold">Test variants</Text>
+          <Icon as={ChevronRight} className="size-5 text-muted-foreground" />
         </Button>
       </ScrollView>
     </View>
