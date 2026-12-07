@@ -22,8 +22,8 @@ export default function RootLayout() {
       <NativeTabs
         backgroundColor={palette.surface}
         tintColor={palette.primary}
-        indicatorColor="#00000000"
-        rippleColor="#00000000"
+        indicatorColor="transparent"
+        rippleColor="transparent"
         iconColor={{ default: palette.secondary, selected: palette.primary }}
         labelStyle={{
           default: { color: palette.secondary, fontSize: 12 },

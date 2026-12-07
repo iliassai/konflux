@@ -31,6 +31,9 @@
   --color-destructive: var(--color-negative);
   --color-input: var(--color-border);
   --color-ring: var(--color-primary);
+  --color-scrim: #000000;
+  --color-switch-thumb: #FFFFFF;
+  --color-event-violet: #B48EAD;
 
   /* Keep aliases used by the existing starter screen. */
   --color-text-primary: var(--color-foreground);
@@ -62,6 +65,7 @@
       --muted: #5D6982;
       --color-neutral: #D8DEE9;
       --color-border: #C5CCD9;
+      --color-switch-thumb: #FFFFFF;
     }
 
     @variant dark {
@@ -77,6 +81,7 @@
       --muted: #A6AFC0;
       --color-neutral: #4C566A;
       --color-border: #4C566A;
+      --color-switch-thumb: #ECEFF4;
     }
   }
 }

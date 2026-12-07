@@ -9,8 +9,8 @@ type ScreenHeadingProps = {
 export function ScreenHeading({ eyebrow, title }: ScreenHeadingProps) {
   return (
     <View className="gap-1">
-      <Text className="text-xs text-muted-foreground">{eyebrow}</Text>
-      <Text className="text-3xl font-bold">{title}</Text>
+      <Text variant="eyebrow">{eyebrow}</Text>
+      <Text variant="screenTitle">{title}</Text>
     </View>
   );
 }

@@ -1,7 +1,10 @@
+import { CalendarDayCell } from '@/components/calendar/calendar-day-cell';
+import { Button } from '@/components/ui/button';
+import { Icon } from '@/components/ui/icon';
 import { Text } from '@/components/ui/text';
 import { addDays, addMonths, startOfWeek } from '@/lib/calendar-dates';
 import { ChevronLeft, ChevronRight } from 'lucide-react-native';
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 
 type MonthDateSelectorProps = {
   selectedDate: Date;
@@ -20,25 +23,25 @@ export function MonthDateSelector({ selectedDate, onDateChange }: MonthDateSelec
   return (
     <View className="gap-3">
       <View className="flex-row items-center justify-between">
-        <Pressable
-          accessibilityRole="button"
+        <Button
+          variant="ghost"
+          size="back"
           accessibilityLabel="Previous month"
-          hitSlop={8}
           onPress={() => changeMonth(-1)}
-          className="size-9 items-center justify-center rounded-md">
-          <ChevronLeft size={20} color="#5D6982" />
-        </Pressable>
+          className="size-9 px-0 py-0">
+          <Icon as={ChevronLeft} className="size-5 text-muted-foreground" />
+        </Button>
         <Text className="font-semibold">
           {new Intl.DateTimeFormat('en-US', { month: 'long', year: 'numeric' }).format(selectedDate)}
         </Text>
-        <Pressable
-          accessibilityRole="button"
+        <Button
+          variant="ghost"
+          size="back"
           accessibilityLabel="Next month"
-          hitSlop={8}
           onPress={() => changeMonth(1)}
-          className="size-9 items-center justify-center rounded-md">
-          <ChevronRight size={20} color="#5D6982" />
-        </Pressable>
+          className="size-9 px-0 py-0">
+          <Icon as={ChevronRight} className="size-5 text-muted-foreground" />
+        </Button>
       </View>
 
       <View className="flex-row">
@@ -58,21 +61,16 @@ export function MonthDateSelector({ selectedDate, onDateChange }: MonthDateSelec
               const isToday = date.toDateString() === new Date().toDateString();
 
               return (
-                <Pressable
+                <CalendarDayCell
+                  layout="month"
                   key={date.toISOString()}
-                  accessibilityRole="button"
+                  day={date.getDate()}
+                  selected={selected}
+                  today={isToday}
+                  outsideMonth={!inCurrentMonth}
                   accessibilityLabel={new Intl.DateTimeFormat('en-US', { dateStyle: 'full' }).format(date)}
-                  accessibilityState={{ selected }}
                   onPress={() => onDateChange(date)}
-                  className="flex-1 items-center py-1">
-                  <View
-                    className={`size-10 items-center justify-center rounded-lg ${selected ? 'bg-primary/20' : ''}`}>
-                    <Text
-                      className={`text-base ${selected ? 'font-bold text-primary' : ''} ${inCurrentMonth ? '' : 'text-muted-foreground/50'} ${isToday && !selected ? 'font-semibold text-primary' : ''}`}>
-                      {date.getDate()}
-                    </Text>
-                  </View>
-                </Pressable>
+                />
               );
             })}
           </View>

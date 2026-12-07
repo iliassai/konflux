@@ -4,13 +4,13 @@ import {
 } from '@/components/groups/group-visibility-option';
 import { MemberAvatarStack } from '@/components/groups/member-avatar-stack';
 import { Card } from '@/components/ui/card';
+import { ScreenBackButton } from '@/components/ui/screen-back-button';
 import { Text } from '@/components/ui/text';
 import { CURRENT_USER_ID, useGroupStore, type AvailabilityVisibility, type GroupMember } from '@/lib/group-store';
 import * as Clipboard from 'expo-clipboard';
-import { ChevronLeft } from 'lucide-react-native';
 import { useRouter } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Pressable, ScrollView, Share, View } from 'react-native';
+import { ScrollView, Share, View } from 'react-native';
 import { GroupInviteLink } from './group-invite-link';
 
 const visibilityPreviews: Record<AvailabilityVisibility, string> = {
@@ -82,23 +82,15 @@ export function GroupDetailsScreen({
       className="flex-1 bg-background"
       showsVerticalScrollIndicator={false}
       contentContainerClassName="gap-5 px-5 pb-8 pt-10">
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel="Back to groups"
-        onPress={goBack}
-        hitSlop={8}
-        className="flex-row items-center gap-2 self-start py-1">
-        <ChevronLeft size={20} color="#5D6982" />
-        <Text className="text-sm text-muted-foreground">Group</Text>
-      </Pressable>
+      <ScreenBackButton label="Group" accessibilityLabel="Back to groups" onPress={goBack} />
 
       {group ? (
         <>
           <View className="gap-3">
-            <Text className="text-3xl font-bold">{group.name}</Text>
+            <Text variant="screenTitle">{group.name}</Text>
             <View className="flex-row items-center gap-3">
               <MemberAvatarStack members={groupMembers} totalMembers={group.memberIds.length} maxVisible={4} />
-              <Text className="text-sm text-muted-foreground">{group.memberIds.length} members</Text>
+              <Text variant="secondary">{group.memberIds.length} members</Text>
             </View>
             {inviteLink ? (
               <GroupInviteLink link={inviteLink} onCopy={copyInviteLink} onShare={shareInviteLink} />
@@ -106,7 +98,7 @@ export function GroupDetailsScreen({
           </View>
 
           <View className="gap-3">
-            <Text className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+            <Text variant="sectionLabel">
               What this group sees of you
             </Text>
             {GROUP_VISIBILITY_OPTIONS.map((option) => (
@@ -119,12 +111,12 @@ export function GroupDetailsScreen({
             ))}
           </View>
 
-          <Card className="rounded-xl border border-border bg-background px-3 py-3 shadow-none">
+          <Card variant="canvas" size="compact">
             <Text className="text-xs leading-5 text-muted-foreground">{visibilityPreviews[visibility]}</Text>
           </Card>
         </>
       ) : (
-        <Text className="text-sm text-muted-foreground">This group could not be found.</Text>
+        <Text variant="secondary">This group could not be found.</Text>
       )}
       {toastMessage ? (
         <View pointerEvents="none" className="absolute bottom-5 left-5 right-5 items-center">

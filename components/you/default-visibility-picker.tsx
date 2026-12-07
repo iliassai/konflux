@@ -1,9 +1,11 @@
 import { Text } from '@/components/ui/text';
+import { Card } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Icon } from '@/components/ui/icon';
+import { modalBackdropVariants, modalSurfaceVariants } from '@/components/ui/modal-surfaces';
 import type { AvailabilityVisibility } from '@/lib/group-store';
-import { THEME } from '@/lib/theme';
 import { Check } from 'lucide-react-native';
 import { Modal, Pressable, View } from 'react-native';
-import { useUniwind } from 'uniwind';
 
 const options: { value: AvailabilityVisibility; title: string; description: string }[] = [
   { value: 'hidden', title: 'Hidden', description: 'Nothing at all' },
@@ -20,9 +22,6 @@ type DefaultVisibilityPickerProps = {
 };
 
 export function DefaultVisibilityPicker({ visible, value, onSelect, onClose }: DefaultVisibilityPickerProps) {
-  const { theme } = useUniwind();
-  const colors = THEME[theme === 'dark' ? 'nord-dark' : 'nord-light'];
-
   return (
     <Modal
       transparent
@@ -30,16 +29,16 @@ export function DefaultVisibilityPicker({ visible, value, onSelect, onClose }: D
       visible={visible}
       statusBarTranslucent
       onRequestClose={onClose}>
-      <View className="flex-1 justify-end bg-black/40">
+      <View className={modalBackdropVariants({ alignment: 'bottom', strength: 'strong' })}>
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Close visibility options"
           onPress={onClose}
           className="flex-1"
         />
-        <View className="gap-3 rounded-t-2xl bg-background px-5 pb-8 pt-5">
+        <View className={modalSurfaceVariants({ variant: 'sheet' })}>
           <Text className="text-lg font-semibold">Default group visibility</Text>
-          <Text className="text-sm text-muted-foreground">Choose what new groups can see.</Text>
+          <Text variant="secondary">Choose what new groups can see.</Text>
           {options.map((option) => {
             const selected = option.value === value;
 
@@ -49,18 +48,23 @@ export function DefaultVisibilityPicker({ visible, value, onSelect, onClose }: D
                 accessibilityRole="radio"
                 accessibilityState={{ selected }}
                 onPress={() => onSelect(option.value)}
-                className={`flex-row items-center justify-between rounded-xl border px-4 py-3 ${selected ? 'border-primary bg-accent-soft' : 'border-border bg-card'}`}>
-                <View className="gap-0.5">
-                  <Text className="font-semibold">{option.title}</Text>
-                  <Text className="text-sm text-muted-foreground">{option.description}</Text>
-                </View>
-                {selected && <Check size={18} color={colors.primary} />}
+                className="rounded-xl active:opacity-80">
+                <Card
+                  variant={selected ? 'selected' : 'surface'}
+                  size="comfortable"
+                  className="flex-row items-center justify-between">
+                  <View className="gap-0.5">
+                    <Text className="font-semibold">{option.title}</Text>
+                    <Text variant="secondary">{option.description}</Text>
+                  </View>
+                  {selected && <Icon as={Check} className="size-5 text-primary" />}
+                </Card>
               </Pressable>
             );
           })}
-          <Pressable accessibilityRole="button" onPress={onClose} className="items-center py-2">
-            <Text className="font-semibold text-primary">Cancel</Text>
-          </Pressable>
+          <Button variant="destructiveGhost" size="sm" onPress={onClose} className="self-center">
+            <Text>Cancel</Text>
+          </Button>
         </View>
       </View>
     </Modal>

@@ -1,9 +1,13 @@
 import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
 import { Text } from '@/components/ui/text';
+import { TextField } from '@/components/ui/text-field';
+import { modalBackdropVariants, modalSurfaceVariants } from '@/components/ui/modal-surfaces';
 import { ProposalChoiceChip } from '@/components/plans/proposal-choice-chip';
 import { toCalendarDateKey } from '@/lib/calendar-dates';
 import { useEventStore } from '@/lib/event-store';
 import { useTodoStore, type TodoPrivacy } from '@/lib/todo-store';
+import { THEME } from '@/lib/theme';
 import DateTimePicker from '@expo/ui/community/datetime-picker';
 import { useEffect, useState } from 'react';
 import {
@@ -12,7 +16,6 @@ import {
   Platform,
   Pressable,
   ScrollView,
-  TextInput,
   View,
 } from 'react-native';
 import { useUniwind } from 'uniwind';
@@ -76,7 +79,8 @@ export function CalendarItemComposer({
   const [privacy, setPrivacy] = useState<TodoPrivacy>('private');
   const [pickerMode, setPickerMode] = useState<PickerMode | null>(null);
   const [pickerDraft, setPickerDraft] = useState(new Date());
-  const pickerAccentColor = theme === 'dark' ? '#88C0D0' : '#49688E';
+  const colors = THEME[theme === 'dark' ? 'nord-dark' : 'nord-light'];
+  const pickerAccentColor = colors.primary;
   const pickerThemeVariant = theme === 'dark' ? 'dark' : 'light';
 
   useEffect(() => {
@@ -136,46 +140,50 @@ export function CalendarItemComposer({
       visible={visible}
       statusBarTranslucent
       onRequestClose={close}>
-      <View className="flex-1 justify-end bg-black/30">
+      <View className={modalBackdropVariants({ alignment: 'bottom', strength: 'default' })}>
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Close add item"
           onPress={close}
           className="flex-1"
         />
-        <Pressable onPress={(event) => event.stopPropagation()} className="max-h-[92%] rounded-t-3xl bg-background">
+        <Pressable onPress={(event) => event.stopPropagation()} className={modalSurfaceVariants({ variant: 'formSheet' })}>
           <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
             {!kind ? (
               <View className="gap-4 px-5 pb-8 pt-5">
                 <View className="gap-1">
                   <Text className="text-2xl font-bold">Add to calendar</Text>
-                  <Text className="text-sm text-muted-foreground">For {formatDate(selectedDate)}</Text>
+                  <Text variant="secondary">For {formatDate(selectedDate)}</Text>
                 </View>
                 <Pressable
                   accessibilityRole="button"
                   onPress={() => setKind('event')}
-                  className="gap-1 rounded-2xl border border-border bg-card px-4 py-4 active:bg-accent">
-                  <Text className="text-base font-semibold">Event</Text>
-                  <Text className="text-sm text-muted-foreground">Add a scheduled activity with a start time.</Text>
+                  className="active:opacity-80">
+                  <Card size="comfortable" className="gap-1">
+                    <Text variant="emphasis">Event</Text>
+                    <Text variant="secondary">Add a scheduled activity with a start time.</Text>
+                  </Card>
                 </Pressable>
                 <Pressable
                   accessibilityRole="button"
                   onPress={() => setKind('todo')}
-                  className="gap-1 rounded-2xl border border-border bg-card px-4 py-4 active:bg-accent">
-                  <Text className="text-base font-semibold">To-do</Text>
-                  <Text className="text-sm text-muted-foreground">Add a task for this day.</Text>
+                  className="active:opacity-80">
+                  <Card size="comfortable" className="gap-1">
+                    <Text variant="emphasis">To-do</Text>
+                    <Text variant="secondary">Add a task for this day.</Text>
+                  </Card>
                 </Pressable>
               </View>
             ) : (
               <>
                 <View className="flex-row items-center justify-between px-5 pb-3 pt-5">
-                  <Pressable accessibilityRole="button" onPress={() => setKind(null)} hitSlop={8}>
-                    <Text className="text-sm font-semibold text-primary">Back</Text>
-                  </Pressable>
+                  <Button variant="link" size="sm" onPress={() => setKind(null)}>
+                    <Text>Back</Text>
+                  </Button>
                   <Text className="text-lg font-bold">New {kind === 'todo' ? 'to-do' : 'event'}</Text>
-                  <Pressable accessibilityRole="button" onPress={close} hitSlop={8}>
-                    <Text className="text-sm font-semibold text-destructive">Cancel</Text>
-                  </Pressable>
+                  <Button variant="destructiveGhost" size="sm" onPress={close}>
+                    <Text>Cancel</Text>
+                  </Button>
                 </View>
 
                 <ScrollView
@@ -184,27 +192,28 @@ export function CalendarItemComposer({
                   contentContainerClassName="gap-4 px-5 pb-4">
                   <View className="gap-2">
                     <SectionLabel>{kind === 'event' ? 'EVENT NAME' : 'TO-DO'}</SectionLabel>
-                    <TextInput
+                    <TextField
                       accessibilityLabel={kind === 'event' ? 'Event name' : 'To-do title'}
                       value={title}
                       onChangeText={setTitle}
                       placeholder={kind === 'event' ? 'What are you planning?' : 'What do you need to do?'}
-                      placeholderTextColor={theme === 'dark' ? '#A6AFC0' : '#5D6982'}
                       maxLength={80}
                       returnKeyType="done"
-                      className="h-14 rounded-2xl border border-border bg-card px-4 text-base font-medium text-foreground"
+                      size="md"
                     />
                   </View>
 
                   <View className="gap-2">
                     <SectionLabel>DATE</SectionLabel>
-                    <Pressable
+                    <Button
+                      variant="field"
+                      size="sm"
                       accessibilityRole="button"
                       accessibilityLabel={`Change date, ${formatDate(itemDate)}`}
                       onPress={() => openPicker('date')}
-                      className="h-12 justify-center rounded-xl border border-border bg-card px-4 active:opacity-80">
-                      <Text className="font-medium">{formatDate(itemDate)}</Text>
-                    </Pressable>
+                      className="w-full justify-start px-4">
+                      <Text>{formatDate(itemDate)}</Text>
+                    </Button>
                   </View>
 
                   {kind === 'event' ? (
@@ -212,13 +221,15 @@ export function CalendarItemComposer({
                       <View className="flex-row gap-3">
                         <View className="flex-1 gap-2">
                           <SectionLabel>START TIME</SectionLabel>
-                          <Pressable
+                          <Button
+                            variant="field"
+                            size="sm"
                             accessibilityRole="button"
                             accessibilityLabel={`Change start time, ${eventTime}`}
                             onPress={() => openPicker('time')}
-                            className="h-12 justify-center rounded-xl border border-border bg-card px-4 active:opacity-80">
-                            <Text className="font-medium">{eventTime}</Text>
-                          </Pressable>
+                            className="w-full justify-start px-4">
+                            <Text>{eventTime}</Text>
+                          </Button>
                         </View>
                         <View className="flex-[1.5] gap-2">
                           <SectionLabel>DURATION</SectionLabel>
@@ -236,15 +247,14 @@ export function CalendarItemComposer({
                       </View>
                       <View className="gap-2">
                         <SectionLabel>LOCATION OR NOTE · OPTIONAL</SectionLabel>
-                        <TextInput
+                        <TextField
                           accessibilityLabel="Event location or note"
                           value={detail}
                           onChangeText={setDetail}
                           placeholder="Add a location or note"
-                          placeholderTextColor={theme === 'dark' ? '#A6AFC0' : '#5D6982'}
                           maxLength={100}
                           returnKeyType="done"
-                          className="h-12 rounded-xl border border-border bg-card px-4 text-base text-foreground"
+                          size="sm"
                         />
                       </View>
                     </>
@@ -266,8 +276,8 @@ export function CalendarItemComposer({
                 </ScrollView>
 
                 <View className="px-5 pb-6 pt-2">
-                  <Button size="lg" className="h-14 w-full rounded-2xl" disabled={!title.trim()} onPress={save}>
-                    <Text className="text-base font-semibold">Add {kind === 'todo' ? 'to-do' : 'event'}</Text>
+                  <Button size="xl" className="w-full" disabled={!title.trim()} onPress={save}>
+                    <Text variant="emphasis">Add {kind === 'todo' ? 'to-do' : 'event'}</Text>
                   </Button>
                 </View>
               </>
@@ -299,18 +309,18 @@ export function CalendarItemComposer({
             accessibilityRole="button"
             accessibilityLabel="Close date and time picker"
             onPress={() => setPickerMode(null)}
-            className="flex-1 items-center justify-center bg-black/30 px-5">
+            className={modalBackdropVariants({ alignment: 'center', strength: 'default' })}>
             <Pressable
               onPress={(event) => event.stopPropagation()}
-              className="w-full max-w-sm rounded-2xl bg-background px-3 pb-5 pt-4">
+              className={modalSurfaceVariants({ variant: 'dialog' })}>
               <View className="flex-row items-center justify-between px-5 pb-2">
-                <Pressable accessibilityRole="button" onPress={() => setPickerMode(null)}>
-                  <Text className="text-base font-medium text-destructive">Cancel</Text>
-                </Pressable>
-                <Text className="text-base font-semibold">{pickerMode === 'date' ? 'Choose date' : 'Choose time'}</Text>
-                <Pressable accessibilityRole="button" onPress={() => applyPickerValue(pickerDraft)}>
-                  <Text className="text-base font-semibold text-primary">Done</Text>
-                </Pressable>
+                <Button variant="destructiveGhost" size="sm" onPress={() => setPickerMode(null)}>
+                  <Text>Cancel</Text>
+                </Button>
+                <Text variant="emphasis">{pickerMode === 'date' ? 'Choose date' : 'Choose time'}</Text>
+                <Button variant="link" size="sm" onPress={() => applyPickerValue(pickerDraft)}>
+                  <Text>Done</Text>
+                </Button>
               </View>
               <DateTimePicker
                 value={pickerDraft}

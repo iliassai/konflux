@@ -14,13 +14,15 @@ export function TodoList({ date }: { date: Date }) {
   return (
     <View className="w-full gap-3">
       {dayTodos.map((todo) => (
-        <Card key={todo.id} className="rounded-2x1 border border-border bg-card py-3 shadow-none">
-          <CardContent className="flex-row items-center gap-3 px-4">
+        <Card key={todo.id} size="flush" className="rounded-xl">
+          <CardContent size="compact" className="flex-row items-center gap-3">
             <TodoCheckbox
               checked={todo.done}
               onChange={() => toggleTodo(todo.id)}
             />
-            <Text className={`flex-1 font-medium ${todo.done ? 'text-muted-foreground line-through' : ''}`}>
+            <Text
+              variant={todo.done ? 'completedTodo' : 'todoTitle'}
+              className="flex-1">
               {todo.title}
             </Text>
             <Badge variant="secondary">
@@ -30,7 +32,7 @@ export function TodoList({ date }: { date: Date }) {
         </Card>
       ))}
       {dayTodos.length === 0 ? (
-        <Text className="text-sm text-muted-foreground">No to-dos on this day.</Text>
+        <Text variant="secondary">No to-dos on this day.</Text>
       ) : null}
     </View>
   );

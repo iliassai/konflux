@@ -1,9 +1,12 @@
+import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
+import { Icon } from '@/components/ui/icon';
+import { ScreenBackButton } from '@/components/ui/screen-back-button';
 import { Text } from '@/components/ui/text';
 import { CURRENT_USER_ID, useGroupStore } from '@/lib/group-store';
 import { usePlanStore } from '@/lib/plan-store';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { Check, ChevronLeft, Clock3 } from 'lucide-react-native';
+import { Check, Clock3 } from 'lucide-react-native';
 import { Alert, Pressable, ScrollView, View } from 'react-native';
 
 function getParam(value: string | string[] | undefined) {
@@ -83,42 +86,34 @@ export function PlanDetailsScreen() {
         className="flex-1"
         showsVerticalScrollIndicator={false}
         contentContainerClassName="gap-5 px-5 pb-8 pt-10">
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Back to plans"
-          onPress={goBack}
-          hitSlop={8}
-          className="-ml-1 flex-row items-center gap-1 self-start py-1">
-          <ChevronLeft size={20} color="#5D6982" />
-          <Text className="text-sm text-muted-foreground">Plans</Text>
-        </Pressable>
+        <ScreenBackButton label="Plans" accessibilityLabel="Back to plans" onPress={goBack} />
 
         {plan ? (
           <>
             <View className="gap-1">
-              <Text className="text-3xl font-bold">{plan.title}</Text>
-              <Text className="text-sm text-muted-foreground">
+              <Text variant="screenTitle">{plan.title}</Text>
+              <Text variant="secondary">
                 {group?.name ?? 'Group'} · {formatDuration(plan.durationMinutes)} · {plan.status === 'confirmed' ? 'Confirmed' : plan.status === 'voting' ? 'Voting' : 'Draft'}
               </Text>
             </View>
 
             {plan.status === 'voting' ? (
-              <Card className="gap-1 rounded-xl border border-border bg-card px-4 py-3 shadow-none">
+              <Card size="default" className="gap-1">
                 <Text className="font-semibold">
                   {respondedMemberIds.size} of {memberIds.length} members responded
                 </Text>
-                <Text className="text-sm text-muted-foreground">
+                <Text variant="secondary">
                   {Math.max(0, memberIds.length - respondedMemberIds.size)} still to vote · Created by {creatorName}
                 </Text>
               </Card>
             ) : null}
 
             {confirmedSlot ? (
-              <Card className="flex-row items-center gap-3 rounded-xl border border-positive bg-positive/10 px-4 py-3 shadow-none">
-                <Check size={20} color="#556F3F" />
+              <Card variant="success" className="flex-row items-center gap-3">
+                <Icon as={Check} className="size-5 text-positive" />
                 <View className="flex-1 gap-0.5">
                   <Text className="font-semibold">Time confirmed</Text>
-                  <Text className="text-sm text-muted-foreground">
+                  <Text variant="secondary">
                     {formatDate(confirmedSlot.startsAt)} · {formatTime(confirmedSlot.startsAt)}–{formatTime(confirmedSlot.endsAt)}
                   </Text>
                 </View>
@@ -128,8 +123,8 @@ export function PlanDetailsScreen() {
             {plan.slots.length ? (
               <View className="gap-3">
                 <View className="gap-1">
-                  <Text className="text-base font-semibold">Vote results</Text>
-                  <Text className="text-sm text-muted-foreground">
+                  <Text variant="emphasis">Vote results</Text>
+                  <Text variant="secondary">
                     Members can choose every time that works for them. Vote totals don’t show who selected each time.
                   </Text>
                 </View>
@@ -143,13 +138,14 @@ export function PlanDetailsScreen() {
                   return (
                     <Card
                       key={slot.id}
-                      className={`gap-3 rounded-xl border px-4 py-3 shadow-none ${isConfirmed ? 'border-positive bg-positive/10' : 'border-border bg-card'}`}>
+                      variant={isConfirmed ? 'success' : 'surface'}
+                      size="default">
                       <View className="flex-row items-start justify-between gap-3">
                         <View className="flex-1 gap-1">
                           <Text className="font-semibold">{formatDate(slot.startsAt)}</Text>
                           <View className="flex-row items-center gap-1.5">
-                            <Clock3 size={14} color="#5D6982" />
-                            <Text className="text-sm text-muted-foreground">
+                            <Icon as={Clock3} className="size-4 text-muted-foreground" />
+                            <Text variant="secondary">
                               {formatTime(slot.startsAt)}–{formatTime(slot.endsAt)}
                             </Text>
                           </View>
@@ -167,18 +163,18 @@ export function PlanDetailsScreen() {
                       </View>
 
                       <View className="flex-row items-center justify-between gap-2">
-                        <Text className="text-xs text-muted-foreground">
+                        <Text variant="caption">
                           {selectedByCurrentUser ? 'You voted for this time' : `${voteCount} of ${memberIds.length} members`}
                         </Text>
                         {isConfirmed ? (
                           <Text className="text-xs font-semibold text-positive">Confirmed</Text>
                         ) : isCreator && plan.status === 'voting' ? (
-                          <Pressable
-                            accessibilityRole="button"
+                          <Button
+                            size="sm"
                             onPress={() => requestConfirmation(slot.id, slotLabel)}
-                            className="rounded-lg bg-primary px-3 py-2 active:opacity-80">
-                            <Text className="text-xs font-semibold text-primary-foreground">Confirm time</Text>
-                          </Pressable>
+                            className="rounded-lg px-3">
+                            <Text className="text-xs">Confirm time</Text>
+                          </Button>
                         ) : null}
                       </View>
                     </Card>
@@ -186,8 +182,8 @@ export function PlanDetailsScreen() {
                 })}
               </View>
             ) : (
-              <Card className="rounded-xl border border-border bg-card px-4 py-4 shadow-none">
-                <Text className="text-sm text-muted-foreground">This proposal has no voting times yet.</Text>
+              <Card size="comfortable">
+                <Text variant="secondary">This proposal has no voting times yet.</Text>
               </Card>
             )}
 
@@ -198,7 +194,7 @@ export function PlanDetailsScreen() {
             ) : null}
           </>
         ) : (
-          <Text className="text-sm text-muted-foreground">This plan could not be found.</Text>
+          <Text variant="secondary">This plan could not be found.</Text>
         )}
       </ScrollView>
     </View>

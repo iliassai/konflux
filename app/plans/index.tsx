@@ -23,10 +23,10 @@ export default function PlansScreen() {
       <PlanList view={view} />
       <View className="px-5 pb-4 pt-2">
         <Button
-          size="lg"
-          className="h-14 w-full rounded-2xl"
+          size="xl"
+          className="w-full"
           onPress={() => router.push('/plans/propose')}>
-          <Text className="text-base font-semibold">+ New plan</Text>
+          <Text variant="emphasis">+ New plan</Text>
         </Button>
       </View>
     </View>

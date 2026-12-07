@@ -1,5 +1,5 @@
+import { SelectionChip } from '@/components/ui/selection-chip';
 import { Text } from '@/components/ui/text';
-import { Pressable } from 'react-native';
 
 export function ProposalChoiceChip({
   label,
@@ -11,14 +11,14 @@ export function ProposalChoiceChip({
   onPress: () => void;
 }) {
   return (
-    <Pressable
+    <SelectionChip
+      appearance="solid"
+      size="md"
+      selected={selected}
       accessibilityRole="radio"
-      accessibilityState={{ selected }}
       onPress={onPress}
-      className={`min-h-[48px] items-center justify-center rounded-xl border px-4 ${
-        selected ? 'border-primary bg-primary' : 'border-border bg-background'
-      }`}>
-      <Text className={`text-sm font-semibold ${selected ? 'text-primary-foreground' : ''}`}>{label}</Text>
-    </Pressable>
+    >
+      <Text className="text-sm">{label}</Text>
+    </SelectionChip>
   );
 }

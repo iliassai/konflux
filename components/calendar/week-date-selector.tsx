@@ -1,7 +1,9 @@
-import { Text } from '@/components/ui/text';
+import { CalendarDayCell } from '@/components/calendar/calendar-day-cell';
+import { Button } from '@/components/ui/button';
+import { Icon } from '@/components/ui/icon';
 import { addDays, startOfWeek } from '@/lib/calendar-dates';
 import { ChevronLeft, ChevronRight } from 'lucide-react-native';
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 
 type WeekDateSelectorProps = {
   selectedDate: Date;
@@ -16,44 +18,39 @@ export function WeekDateSelector({ selectedDate, onDateChange }: WeekDateSelecto
 
   return (
     <View className="w-full flex-row items-center justify-center gap-1">
-      <Pressable
-        accessibilityRole="button"
+      <Button
+        variant="ghost"
+        size="back"
         accessibilityLabel="Previous week"
-        hitSlop={8}
         onPress={() => onDateChange(addDays(selectedDate, -7))}
-        className="size-8 items-center justify-center">
-        <ChevronLeft size={18} color="#5D6982" />
-      </Pressable>
+        className="size-8 px-0 py-0">
+        <Icon as={ChevronLeft} className="size-[18px] text-muted-foreground" />
+      </Button>
       {dates.map((date) => {
         const selected = date.toDateString() === selectedDate.toDateString();
 
         return (
-          <Pressable
+          <CalendarDayCell
+            layout="week"
             key={date.toISOString()}
-            accessibilityRole="button"
+            day={date.getDate()}
+            weekday={weekdayLetters[date.getDay()]}
+            selected={selected}
             accessibilityLabel={new Intl.DateTimeFormat(undefined, {
               dateStyle: 'full',
             }).format(date)}
-            accessibilityState={{ selected }}
             onPress={() => onDateChange(date)}
-            className={`min-w-9 items-center gap-1 rounded-md px-2 py-2 ${selected ? 'bg-primary/20' : ''}`}>
-            <Text className={`text-sm ${selected ? 'text-primary' : 'text-muted-foreground'}`}>
-              {weekdayLetters[date.getDay()]}
-            </Text>
-            <Text className={`text-lg font-semibold ${selected ? 'text-primary' : ''}`}>
-              {date.getDate()}
-            </Text>
-          </Pressable>
+          />
         );
       })}
-      <Pressable
-        accessibilityRole="button"
+      <Button
+        variant="ghost"
+        size="back"
         accessibilityLabel="Next week"
-        hitSlop={8}
         onPress={() => onDateChange(addDays(selectedDate, 7))}
-        className="size-8 items-center justify-center">
-        <ChevronRight size={18} color="#5D6982" />
-      </Pressable>
+        className="size-8 px-0 py-0">
+        <Icon as={ChevronRight} className="size-[18px] text-muted-foreground" />
+      </Button>
     </View>
   );
 }

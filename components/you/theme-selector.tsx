@@ -1,5 +1,6 @@
+import { SelectionChip } from '@/components/ui/selection-chip';
 import { Text } from '@/components/ui/text';
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 
 export type AppTheme = 'system' | 'light' | 'dark';
 
@@ -17,16 +18,18 @@ export function ThemeSelector({ value, onChange }: ThemeSelectorProps) {
         const selected = option === value;
 
         return (
-          <Pressable
+          <SelectionChip
             key={option}
+            appearance="solid"
+            selected={selected}
+            size="md"
             accessibilityRole="button"
-            accessibilityState={{ selected }}
             onPress={() => onChange(option)}
-            className={`h-12 flex-1 items-center justify-center rounded-xl border ${selected ? 'border-primary bg-primary' : 'border-border bg-background'}`}>
-            <Text className={`font-semibold capitalize ${selected ? 'text-primary-foreground' : 'text-muted-foreground'}`}>
+            className="h-12 flex-1 capitalize">
+            <Text className="capitalize">
               {option}
             </Text>
-          </Pressable>
+          </SelectionChip>
         );
       })}
     </View>

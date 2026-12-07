@@ -1,6 +1,9 @@
+import { Card } from '@/components/ui/card';
 import { Text } from '@/components/ui/text';
+import { Icon } from '@/components/ui/icon';
+import { Button } from '@/components/ui/button';
 import { Copy, Share2 } from 'lucide-react-native';
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 
 export function GroupInviteLink({
   link,
@@ -12,29 +15,29 @@ export function GroupInviteLink({
   onShare: () => void;
 }) {
   return (
-    <View className="flex-row items-center gap-2 rounded-xl border border-border bg-card px-3 py-2">
+    <Card size="compact" className="flex-row items-center gap-2 py-2">
       <View className="min-w-0 flex-1 gap-0.5">
         <Text className="text-[10px] font-semibold tracking-wider text-muted-foreground">INVITE LINK</Text>
         <Text className="text-sm font-semibold" numberOfLines={1} ellipsizeMode="middle">
           {link.replace(/^https:\/\//, '')}
         </Text>
       </View>
-      <Pressable
-        accessibilityRole="button"
+      <Button
+        variant="ghost"
+        size="icon"
         accessibilityLabel="Copy group invite link"
-        hitSlop={4}
         onPress={onCopy}
-        className="size-10 items-center justify-center rounded-lg active:bg-accent">
-        <Copy size={18} color="#5D6982" />
-      </Pressable>
-      <Pressable
-        accessibilityRole="button"
+        className="rounded-lg">
+        <Icon as={Copy} className="size-[18px] text-muted-foreground" />
+      </Button>
+      <Button
+        variant="ghost"
+        size="icon"
         accessibilityLabel="Share group invite link"
-        hitSlop={4}
         onPress={onShare}
-        className="size-10 items-center justify-center rounded-lg active:bg-accent">
-        <Share2 size={18} color="#5D6982" />
-      </Pressable>
-    </View>
+        className="rounded-lg">
+        <Icon as={Share2} className="size-[18px] text-muted-foreground" />
+      </Button>
+    </Card>
   );
 }

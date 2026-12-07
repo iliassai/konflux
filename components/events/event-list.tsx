@@ -14,7 +14,7 @@ export function EventList({ date }: { date: Date }) {
         <EventCard key={event.id} event={event} />
       ))}
       {dayEvents.length === 0 ? (
-        <Text className="text-sm text-muted-foreground">No events on this day.</Text>
+        <Text variant="secondary">No events on this day.</Text>
       ) : null}
     </View>
   );

@@ -10,12 +10,12 @@ export type CalendarEvent = {
   detail: string;
   time: string;
   durationMinutes: number;
-  color: string;
+  accent: 'primary' | 'positive' | 'violet';
 };
 
 type EventStore = {
   events: CalendarEvent[];
-  addEvent: (input: Omit<CalendarEvent, 'id' | 'color'>) => void;
+  addEvent: (input: Omit<CalendarEvent, 'id' | 'accent'>) => void;
   addConfirmedPlanEvent: (input: {
     planId: string;
     groupId: string;
@@ -35,7 +35,7 @@ export const useEventStore = create<EventStore>((set) => ({
       detail: 'Room B12',
       time: '09:00',
       durationMinutes: 90,
-      color: '#5E81AC',
+      accent: 'primary',
     },
     {
       id: 'event-2',
@@ -44,7 +44,7 @@ export const useEventStore = create<EventStore>((set) => ({
       detail: 'Library · titles visible to Group of study of ....',
       time: '14:00',
       durationMinutes: 120,
-      color: '#A3BE8C',
+      accent: 'positive',
     },
     {
       id: 'event-3',
@@ -53,7 +53,7 @@ export const useEventStore = create<EventStore>((set) => ({
       detail: 'Room C04',
       time: '11:30',
       durationMinutes: 60,
-      color: '#B48EAD',
+      accent: 'violet',
     },
   ],
   addEvent: (input) =>
@@ -63,7 +63,7 @@ export const useEventStore = create<EventStore>((set) => ({
         {
           ...input,
           id: `event-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
-          color: '#5E81AC',
+          accent: 'primary',
         },
       ],
     })),
@@ -83,7 +83,7 @@ export const useEventStore = create<EventStore>((set) => ({
             detail: `${input.groupName} · confirmed plan`,
             time: `${String(startsAt.getHours()).padStart(2, '0')}:${String(startsAt.getMinutes()).padStart(2, '0')}`,
             durationMinutes: input.durationMinutes,
-            color: '#5E81AC',
+            accent: 'primary',
           },
         ],
       };

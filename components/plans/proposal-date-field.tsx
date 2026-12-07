@@ -1,5 +1,6 @@
+import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 
 function formatDate(date: Date) {
   const weekday = new Intl.DateTimeFormat('en-GB', { weekday: 'short' }).format(date);
@@ -18,14 +19,16 @@ export function ProposalDateField({
 }) {
   return (
     <View className="flex-1 gap-2">
-      <Text className="text-sm font-semibold tracking-wider text-muted-foreground">{label}</Text>
-      <Pressable
+      <Text variant="sectionLabel">{label}</Text>
+      <Button
+        variant="field"
+        size="field"
         accessibilityRole="button"
         accessibilityLabel={`${label === 'FROM' ? 'Start' : 'End'} date, ${formatDate(value)}`}
         onPress={onPress}
-        className="h-14 justify-center rounded-2xl border border-border bg-card px-4 active:opacity-80">
-        <Text className="text-base font-medium">{formatDate(value)}</Text>
-      </Pressable>
+        className="justify-start">
+        <Text>{formatDate(value)}</Text>
+      </Button>
     </View>
   );
 }

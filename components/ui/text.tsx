@@ -15,6 +15,18 @@ const textVariants = cva(
     variants: {
       variant: {
         default: '',
+        screenTitle: 'text-3xl font-bold',
+        dialogTitle: 'text-2xl font-bold',
+        cardTitleLarge: 'text-lg font-bold',
+        cardTitle: 'text-base font-semibold',
+        emphasis: 'text-base font-semibold',
+        eyebrow: 'text-xs text-muted-foreground',
+        sectionLabel: 'text-xs font-semibold uppercase tracking-wider text-muted-foreground',
+        secondary: 'text-sm text-muted-foreground',
+        bodySecondary: 'text-sm leading-5 text-muted-foreground',
+        caption: 'text-xs text-muted-foreground',
+        todoTitle: 'font-medium',
+        completedTodo: 'font-medium text-muted-foreground line-through',
         h1: cn(
           'text-center text-4xl font-extrabold tracking-tight',
           Platform.select({ web: 'scroll-m-20 text-balance' })
@@ -47,6 +59,8 @@ type TextVariantProps = VariantProps<typeof textVariants>;
 type TextVariant = NonNullable<TextVariantProps['variant']>;
 
 const ROLE: Partial<Record<TextVariant, Role>> = {
+  screenTitle: 'heading',
+  cardTitle: 'heading',
   h1: 'heading',
   h2: 'heading',
   h3: 'heading',
@@ -56,6 +70,8 @@ const ROLE: Partial<Record<TextVariant, Role>> = {
 };
 
 const ARIA_LEVEL: Partial<Record<TextVariant, string>> = {
+  screenTitle: '1',
+  cardTitle: '3',
   h1: '1',
   h2: '2',
   h3: '3',

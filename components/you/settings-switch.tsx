@@ -1,6 +1,18 @@
 import { Pressable } from 'react-native';
+import { cva } from 'class-variance-authority';
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { useEffect } from 'react';
+
+const switchTrackVariants = cva('relative h-8 w-14 justify-center rounded-full px-1', {
+  variants: {
+    checked: {
+      true: 'bg-primary',
+      false: 'bg-muted',
+    },
+  },
+});
+
+const switchThumbVariants = cva('size-6 rounded-full bg-switch-thumb');
 
 type SettingsSwitchProps = {
   value: boolean;
@@ -28,8 +40,8 @@ export function SettingsSwitch({ value, onValueChange, label }: SettingsSwitchPr
       accessibilityLabel={label}
       accessibilityState={{ checked: value }}
       onPress={() => onValueChange(!value)}
-      className={`relative h-8 w-14 justify-center rounded-full px-1 ${value ? 'bg-primary' : 'bg-muted'}`}>
-      <Animated.View className="size-6 rounded-full bg-white" style={thumbStyle} />
+      className={switchTrackVariants({ checked: value })}>
+      <Animated.View className={switchThumbVariants()} style={thumbStyle} />
     </Pressable>
   );
 }

@@ -86,11 +86,11 @@ export default function CalendarScreen() {
           />
         )}
         <View className="gap-3">
-          <Text className="text-xs font-medium uppercase tracking-widest text-muted-foreground">Events</Text>
+          <Text variant="sectionLabel">Events</Text>
           <EventList date={selectedDate} />
         </View>
         <View className="gap-3">
-          <Text className="text-xs font-medium uppercase tracking-widest text-muted-foreground">To do</Text>
+          <Text variant="sectionLabel">To do</Text>
           <TodoList date={selectedDate} />
         </View>
         </ScrollView>

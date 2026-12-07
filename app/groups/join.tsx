@@ -1,18 +1,19 @@
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
+import { Icon } from '@/components/ui/icon';
+import { ScreenBackButton } from '@/components/ui/screen-back-button';
+import { TextField } from '@/components/ui/text-field';
 import { Text } from '@/components/ui/text';
 import { CURRENT_USER_ID, useGroupStore } from '@/lib/group-store';
 import * as Clipboard from 'expo-clipboard';
 import { useRouter } from 'expo-router';
-import { ChevronLeft, Copy } from 'lucide-react-native';
+import { Copy } from 'lucide-react-native';
 import { useRef, useState } from 'react';
-import { Alert, KeyboardAvoidingView, Platform, Pressable, ScrollView, TextInput, View } from 'react-native';
-import { useUniwind } from 'uniwind';
+import { Alert, KeyboardAvoidingView, Platform, Pressable, ScrollView, View } from 'react-native';
 
 const INVITE_BASE_URL = 'https://konflux.app/g/';
 
 export default function JoinGroupScreen() {
-  const { theme } = useUniwind();
   const router = useRouter();
   const [inviteInput, setInviteInput] = useState('');
   const joinGroup = useGroupStore((state) => state.joinGroup);
@@ -66,70 +67,61 @@ export default function JoinGroupScreen() {
         showsVerticalScrollIndicator={false}
         contentContainerClassName="gap-5 px-5 pb-6 pt-10">
         <View className="gap-2">
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Back to groups"
-            onPress={goBack}
-            hitSlop={8}
-            className="-ml-1 flex-row items-center gap-1 self-start py-1">
-            <ChevronLeft size={20} color="#5D6982" />
-            <Text className="text-sm text-muted-foreground">Groups</Text>
-          </Pressable>
-          <Text className="text-3xl font-bold">Join a group</Text>
-          <Text className="text-sm text-muted-foreground">Enter an invite link or its code.</Text>
+          <ScreenBackButton label="Groups" accessibilityLabel="Back to groups" onPress={goBack} />
+          <Text variant="screenTitle">Join a group</Text>
+          <Text variant="secondary">Enter an invite link or its code.</Text>
         </View>
 
         <View className="gap-2">
-          <Text className="text-sm font-semibold tracking-wider text-muted-foreground">INVITE LINK OR CODE</Text>
-          <TextInput
+          <Text variant="sectionLabel">INVITE LINK OR CODE</Text>
+          <TextField
             accessibilityLabel="Group invite link or code"
             value={inviteInput}
             onChangeText={setInviteInput}
             placeholder="Paste invite link or code"
-            placeholderTextColor={theme === 'dark' ? '#A6AFC0' : '#5D6982'}
             autoCapitalize="characters"
             autoCorrect={false}
             returnKeyType="go"
             onSubmitEditing={handleJoin}
-            className="h-14 rounded-2xl border border-border bg-card px-4 text-base font-medium text-foreground"
+            size="md"
           />
         </View>
 
         <View className="gap-3">
-          <Text className="text-sm font-semibold tracking-wider text-muted-foreground">TEST INVITE LINKS</Text>
+          <Text variant="sectionLabel">TEST INVITE LINKS</Text>
           {examples.length ? examples.map(({ invite, group }) => {
             const link = `${INVITE_BASE_URL}${invite.code}`;
             return (
-              <Card key={invite.id} className="gap-2 rounded-xl border border-border bg-card px-3 py-3 shadow-none">
-                <Text className="text-base font-semibold">{group.name}</Text>
+              <Card key={invite.id} size="compact">
+                <Text variant="emphasis">{group.name}</Text>
                 <View className="flex-row items-center gap-2">
                   <Pressable
                     accessibilityRole="button"
                     accessibilityLabel={`Use invite link for ${group.name}`}
                     onPress={() => setInviteInput(link)}
                     className="min-w-0 flex-1">
-                    <Text className="text-sm text-muted-foreground" numberOfLines={1}>{link}</Text>
+                    <Text variant="secondary" numberOfLines={1}>{link}</Text>
                   </Pressable>
-                  <Pressable
-                    accessibilityRole="button"
+                  <Button
+                    variant="ghost"
+                    size="icon"
                     accessibilityLabel={`Copy ${group.name} invite link`}
-                    hitSlop={5}
                     onPress={() => copyInviteLink(invite.code)}
-                    className="size-9 items-center justify-center rounded-lg active:bg-accent">
-                    <Copy size={17} color="#5D6982" />
-                  </Pressable>
+                    className="rounded-lg">
+                    <Icon as={Copy} className="size-[17px] text-muted-foreground" />
+                  </Button>
                 </View>
               </Card>
             );
           }) : (
-            <Text className="text-sm text-muted-foreground">You have joined all the sample groups.</Text>
+            <Text variant="secondary">You have joined all the sample groups.</Text>
           )}
         </View>
       </ScrollView>
 
       <View className="px-5 pb-4 pt-2">
-        <Button size="lg" className="h-14 w-full rounded-2xl" disabled={!inviteInput.trim()} onPress={handleJoin}>
-          <Text className="text-base font-semibold">Join group</Text>
+        <Button size="xl" className="w-full" disabled={!inviteInput.trim()} onPress={handleJoin}>
+          <Text variant="emphasis">Join group</Text>
         </Button>
       </View>
     </KeyboardAvoidingView>

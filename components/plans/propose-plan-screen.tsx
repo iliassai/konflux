@@ -1,12 +1,15 @@
 import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
+import { TextField } from '@/components/ui/text-field';
+import { ScreenBackButton } from '@/components/ui/screen-back-button';
+import { modalBackdropVariants, modalSurfaceVariants } from '@/components/ui/modal-surfaces';
 import { CURRENT_USER_ID, useGroupStore } from '@/lib/group-store';
+import { THEME } from '@/lib/theme';
 import { toCalendarDateKey } from '@/lib/calendar-dates';
 import DateTimePicker from '@expo/ui/community/datetime-picker';
 import { router } from 'expo-router';
-import { ChevronLeft } from 'lucide-react-native';
 import { useState } from 'react';
-import { Modal, Platform, Pressable, ScrollView, TextInput, View } from 'react-native';
+import { Modal, Platform, Pressable, ScrollView, View } from 'react-native';
 import { useUniwind } from 'uniwind';
 import { ProposalChoiceChip } from './proposal-choice-chip';
 import { ProposalDateField } from './proposal-date-field';
@@ -27,7 +30,7 @@ function dateDifferenceInDays(from: Date, to: Date) {
 }
 
 function SectionLabel({ children }: { children: string }) {
-  return <Text className="text-sm font-semibold tracking-wider text-muted-foreground">{children}</Text>;
+  return <Text variant="sectionLabel">{children}</Text>;
 }
 
 export function ProposePlanScreen() {
@@ -56,7 +59,8 @@ export function ProposePlanScreen() {
     dateRangeIsValid
   );
 
-  const pickerAccentColor = theme === 'dark' ? '#88C0D0' : '#49688E';
+  const colors = THEME[theme === 'dark' ? 'nord-dark' : 'nord-light'];
+  const pickerAccentColor = colors.primary;
   const pickerThemeVariant = theme === 'dark' ? 'dark' : 'light';
 
   const openDatePicker = (field: DateField) => {
@@ -101,29 +105,20 @@ export function ProposePlanScreen() {
         keyboardShouldPersistTaps="handled">
         <View className="gap-2">
           <View className="flex-row items-center">
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel="Back to Plans"
-              onPress={goBack}
-              hitSlop={8}
-              className="-ml-1 flex-row items-center gap-1 py-1">
-              <ChevronLeft size={20} color="#5D6982" />
-              <Text className="text-sm text-muted-foreground">Step 1 of 2</Text>
-            </Pressable>
+            <ScreenBackButton label="Step 1 of 2" accessibilityLabel="Back to Plans" onPress={goBack} />
           </View>
-          <Text className="text-3xl font-bold">Propose</Text>
+          <Text variant="screenTitle">Propose</Text>
         </View>
 
         <View className="gap-2">
           <SectionLabel>ACTIVITY</SectionLabel>
-          <TextInput
+          <TextField
             accessibilityLabel="Activity name"
             value={title}
             onChangeText={setTitle}
             placeholder="What are you planning?"
-            placeholderTextColor={theme === 'dark' ? '#A6AFC0' : '#5D6982'}
             returnKeyType="done"
-            className="h-14 rounded-2xl border border-border bg-card px-4 text-base font-medium text-foreground"
+            size="md"
           />
         </View>
 
@@ -155,14 +150,14 @@ export function ProposePlanScreen() {
           </View>
           {duration === 'Custom' ? (
             <View className="gap-1">
-              <TextInput
+              <TextField
                 accessibilityLabel="Custom duration in hours"
                 value={customHours}
                 onChangeText={setCustomHours}
                 placeholder="Hours (0.5–12)"
-                placeholderTextColor={theme === 'dark' ? '#A6AFC0' : '#5D6982'}
                 keyboardType="decimal-pad"
-                className="h-12 rounded-xl border border-border bg-card px-4 text-base text-foreground"
+                size="sm"
+                state={!customDurationIsValid ? 'invalid' : 'default'}
               />
               {!customDurationIsValid && customHours ? (
                 <Text className="text-xs text-destructive">Enter a duration between 0.5 and 12 hours.</Text>
@@ -176,18 +171,18 @@ export function ProposePlanScreen() {
           <ProposalDateField label="TO" value={toDate} onPress={() => openDatePicker('to')} />
         </View>
 
-        <Text className="text-sm leading-5 text-muted-foreground">
+        <Text variant="bodySecondary">
           Search up to 30 days ahead. Busy blocks and confirmed plans are checked; nobody&apos;s event details are shown.
         </Text>
       </ScrollView>
 
       <View className="px-5 pb-4 pt-2">
         <Button
-          size="lg"
-          className="h-14 w-full rounded-2xl"
+          size="xl"
+          className="w-full"
           disabled={!isFormValid}
           onPress={findFreeSlots}>
-          <Text className="text-base font-semibold">Find free slots</Text>
+          <Text variant="emphasis">Find free slots</Text>
         </Button>
       </View>
 
@@ -216,20 +211,20 @@ export function ProposePlanScreen() {
             accessibilityRole="button"
             accessibilityLabel="Close date picker"
             onPress={() => setActiveDateField(null)}
-            className="flex-1 items-center justify-center bg-black/30 px-5">
+            className={modalBackdropVariants({ alignment: 'center', strength: 'default' })}>
             <Pressable
               onPress={(event) => event.stopPropagation()}
-              className="w-full max-w-sm rounded-2xl bg-background px-3 pb-5 pt-4">
+              className={modalSurfaceVariants({ variant: 'dialog' })}>
               <View className="flex-row items-center justify-between px-5 pb-2">
-                <Pressable accessibilityRole="button" onPress={() => setActiveDateField(null)}>
-                  <Text className="text-base text-muted-foreground">Cancel</Text>
-                </Pressable>
-                <Text className="text-base font-semibold">
+                <Button variant="destructiveGhost" size="sm" onPress={() => setActiveDateField(null)}>
+                  <Text>Cancel</Text>
+                </Button>
+                <Text variant="emphasis">
                   {activeDateField === 'from' ? 'Start date' : 'End date'}
                 </Text>
-                <Pressable accessibilityRole="button" onPress={() => saveDate(draftDate)}>
-                  <Text className="text-base font-semibold text-primary">Done</Text>
-                </Pressable>
+                <Button variant="link" size="sm" onPress={() => saveDate(draftDate)}>
+                  <Text>Done</Text>
+                </Button>
               </View>
               <DateTimePicker
                 value={draftDate}

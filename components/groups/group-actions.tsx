@@ -9,10 +9,10 @@ export function GroupActions() {
   return (
     <View className="gap-3 px-5 pb-4 pt-2">
       <Button
-        size="lg"
-        className="h-14 w-full rounded-2xl"
+        size="xl"
+        className="w-full"
         onPress={() => router.push('/groups/create')}>
-        <Text className="text-base font-semibold">+ New group</Text>
+        <Text variant="emphasis">+ New group</Text>
       </Button>
       <Button
         variant="outline"

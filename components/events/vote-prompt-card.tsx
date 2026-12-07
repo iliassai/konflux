@@ -1,6 +1,7 @@
 import { Card, CardContent } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 
 type VotePromptCardProps = {
   title: string;
@@ -12,20 +13,17 @@ type VotePromptCardProps = {
 
 export function VotePromptCard({ title, message, hasVoted, onVote, votedLabel = 'Edit vote' }: VotePromptCardProps) {
   return (
-    <Card className="rounded-2xl border-0 bg-accent-soft py-4 shadow-none">
-      <CardContent className="flex-row items-center justify-between gap-3 px-4">
+    <Card variant="soft" size="flush" className="py-4">
+      <CardContent size="compact" className="flex-row items-center justify-between gap-3">
         <View className="flex-1 gap-0.5">
-          <Text className="font-semibold">{title}</Text>
-          <Text className="text-sm text-muted-foreground">
+          <Text variant="cardTitle">{title}</Text>
+          <Text variant="secondary">
             {hasVoted ? 'Your vote is recorded' : message}
           </Text>
         </View>
-        <Pressable
-          accessibilityRole="button"
-          onPress={onVote}
-          className="rounded-md bg-primary/25 px-4 py-3 active:opacity-70">
-          <Text className="font-semibold text-foreground">{hasVoted ? votedLabel : 'Vote'}</Text>
-        </Pressable>
+        <Button variant="soft" size="sm" onPress={onVote}>
+          <Text>{hasVoted ? votedLabel : 'Vote'}</Text>
+        </Button>
       </CardContent>
     </Card>
   );

@@ -1,5 +1,6 @@
+import { SelectionChip } from '@/components/ui/selection-chip';
 import { Text } from '@/components/ui/text';
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 
 export type PlanListView = 'open' | 'confirmed';
 
@@ -15,16 +16,18 @@ export function PlanViewToggle({ value, onChange }: PlanViewToggleProps) {
         const selected = value === view;
 
         return (
-          <Pressable
+          <SelectionChip
             key={view}
+            appearance="soft"
+            selected={selected}
+            size="md"
             accessibilityRole="button"
-            accessibilityState={{ selected }}
             onPress={() => onChange(view)}
-            className={`flex-1 items-center justify-center rounded-xl py-3 ${selected ? 'bg-accent-soft' : ''}`}>
-            <Text className={`font-semibold capitalize ${selected ? 'text-primary' : 'text-muted-foreground'}`}>
+            className="flex-1 border-0 px-2 py-3">
+            <Text className="capitalize">
               {view}
             </Text>
-          </Pressable>
+          </SelectionChip>
         );
       })}
     </View>

@@ -43,21 +43,21 @@ export function GroupCard({
       disabled={disabled}
       onPress={onPress}
       className={disabled ? 'opacity-70' : 'active:opacity-80'}>
-      <Card className="gap-3 rounded-xl border border-border bg-card px-3 py-3 shadow-none">
+      <Card size="compact" className="gap-3">
         <View className="flex-row items-center justify-between gap-2">
-          <Text className="flex-1 text-base font-semibold" numberOfLines={1}>{group.name}</Text>
+          <Text variant="cardTitle" className="flex-1" numberOfLines={1}>{group.name}</Text>
           {pendingVoteCount > 0 && (
-            <Badge variant="outline" className="rounded-md border-border px-3 py-1">
-              <Text className="text-xs font-semibold">Voting</Text>
+            <Badge variant="outline" size="compact">
+              <Text variant="caption" className="font-semibold">Voting</Text>
             </Badge>
           )}
         </View>
         <View className="flex-row items-center justify-between gap-2">
           <MemberAvatarStack members={members} totalMembers={totalMembers} />
-          <Text className="text-sm text-muted-foreground" numberOfLines={1}>{summary}</Text>
+          <Text variant="secondary" numberOfLines={1}>{summary}</Text>
         </View>
-        <Text className="text-sm text-muted-foreground">
-          You show: <Text className="font-semibold text-foreground">{visibilityLabels[visibility]}</Text>
+        <Text variant="secondary">
+          You show: <Text variant="emphasis">{visibilityLabels[visibility]}</Text>
         </Text>
       </Card>
     </Pressable>

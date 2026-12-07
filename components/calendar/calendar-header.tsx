@@ -1,5 +1,8 @@
+import { Button } from '@/components/ui/button';
+import { Icon } from '@/components/ui/icon';
+import { SelectionChip } from '@/components/ui/selection-chip';
 import { Text } from '@/components/ui/text';
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 import { RotateCcw } from 'lucide-react-native';
 import Animated, {
   LinearTransition,
@@ -48,14 +51,14 @@ export function CalendarHeader({ date, view, onViewChange, onTodayPress }: Calen
             <View />
           )}
           {!isToday && (
-            <Pressable
-              accessibilityRole="button"
+            <Button
+              variant="ghost"
+              size="back"
               accessibilityLabel="Go to today"
               onPress={onTodayPress}
-              hitSlop={8}
-              className="size-8 items-center justify-center rounded-md">
-              <RotateCcw size={18} color="#5D6982" />
-            </Pressable>
+              className="size-8 px-0 py-0">
+              <Icon as={RotateCcw} className="size-[18px] text-muted-foreground" />
+            </Button>
           )}
         </Animated.View>
       )}
@@ -73,16 +76,18 @@ export function CalendarHeader({ date, view, onViewChange, onTodayPress }: Calen
             const selected = view === option;
 
             return (
-              <Pressable
+              <SelectionChip
                 key={option}
+                appearance="text"
+                size="sm"
+                selected={selected}
                 accessibilityRole="button"
-                accessibilityState={{ selected }}
                 onPress={() => onViewChange(option)}
-                className="z-10 flex-1 items-center justify-center rounded-md">
-                <Text className={`font-semibold capitalize ${selected ? 'text-primary' : 'text-muted-foreground'}`}>
+                className="z-10 min-h-0 flex-1 rounded-md border-0 px-1 py-0">
+                <Text className="capitalize">
                   {option}
                 </Text>
-              </Pressable>
+              </SelectionChip>
             );
           })}
         </View>

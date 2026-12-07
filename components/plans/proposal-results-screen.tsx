@@ -1,5 +1,8 @@
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
+import { Icon } from '@/components/ui/icon';
+import { SelectionIndicator } from '@/components/ui/selection-indicator';
+import { ScreenBackButton } from '@/components/ui/screen-back-button';
 import { Text } from '@/components/ui/text';
 import { useAvailabilityStore } from '@/lib/availability-store';
 import { useEventStore } from '@/lib/event-store';
@@ -7,7 +10,7 @@ import { CURRENT_USER_ID, useGroupStore } from '@/lib/group-store';
 import { findAvailablePlanSlots } from '@/lib/plan-availability';
 import { usePlanStore } from '@/lib/plan-store';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { Check, ChevronLeft, Clock3 } from 'lucide-react-native';
+import { Clock3 } from 'lucide-react-native';
 import { useRef, useState } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 
@@ -121,28 +124,20 @@ export function ProposalResultsScreen() {
         showsVerticalScrollIndicator={false}
         contentContainerClassName="gap-5 px-5 pb-6 pt-10">
         <View className="gap-2">
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Back to proposal details"
-            onPress={goBack}
-            hitSlop={8}
-            className="-ml-1 flex-row items-center gap-1 self-start py-1">
-            <ChevronLeft size={20} color="#5D6982" />
-            <Text className="text-sm text-muted-foreground">Step 2 of 2</Text>
-          </Pressable>
-          <Text className="text-3xl font-bold">Choose free slots</Text>
+          <ScreenBackButton label="Step 2 of 2" accessibilityLabel="Back to proposal details" onPress={goBack} />
+          <Text variant="screenTitle">Choose free slots</Text>
         </View>
 
-        <Card className="gap-1 rounded-xl border border-border bg-card px-4 py-3 shadow-none">
-          <Text className="text-base font-semibold">{title || 'Plan proposal'}</Text>
-          <Text className="text-sm text-muted-foreground">
+        <Card size="default" className="gap-1">
+          <Text variant="emphasis">{title || 'Plan proposal'}</Text>
+          <Text variant="secondary">
             {group?.name ?? 'Group'} · {formatDuration(durationMinutes)} · {dateRangeLabel}
           </Text>
         </Card>
 
         <View className="gap-1">
-          <Text className="text-base font-semibold">Available times</Text>
-          <Text className="text-sm leading-5 text-muted-foreground">
+          <Text variant="emphasis">Available times</Text>
+          <Text variant="bodySecondary">
             Select the options to send for a group vote. Availability uses busy times and confirmed plans; private event details stay hidden.
           </Text>
         </View>
@@ -158,15 +153,16 @@ export function ProposalResultsScreen() {
                   accessibilityRole="checkbox"
                   accessibilityState={{ checked: selected }}
                   onPress={() => toggleSlot(slot.id)}>
-                  <Card className={`flex-row items-center gap-3 rounded-xl border px-3 py-3 shadow-none ${selected ? 'border-primary bg-primary/10' : 'border-border bg-card'}`}>
-                    <View className={`size-6 items-center justify-center rounded-md border ${selected ? 'border-primary bg-primary' : 'border-border bg-background'}`}>
-                      {selected ? <Check size={15} color="#ECEFF4" strokeWidth={3} /> : null}
-                    </View>
+                  <Card
+                    variant={selected ? 'selected' : 'surface'}
+                    size="compact"
+                    className="flex-row items-center gap-3">
+                    <SelectionIndicator selected={selected} shape="checkbox" size="md" />
                     <View className="min-w-0 flex-1 gap-1">
-                      <Text className="text-base font-semibold">{formatDay(slot.startsAt)}</Text>
+                      <Text variant="emphasis">{formatDay(slot.startsAt)}</Text>
                       <View className="flex-row items-center gap-1.5">
-                        <Clock3 size={14} color="#5D6982" />
-                        <Text className="text-sm text-muted-foreground">
+                        <Icon as={Clock3} className="size-4 text-muted-foreground" />
+                        <Text variant="secondary">
                           {formatTime(slot.startsAt)}–{formatTime(slot.endsAt)}
                         </Text>
                       </View>
@@ -175,7 +171,7 @@ export function ProposalResultsScreen() {
                       <Text className={`text-sm font-semibold ${everyoneFree ? 'text-positive' : 'text-primary'}`}>
                         {slot.availableMemberIds.length}/{slot.totalMembers} free
                       </Text>
-                      {everyoneFree ? <Text className="text-xs text-muted-foreground">Everyone</Text> : null}
+                      {everyoneFree ? <Text variant="caption">Everyone</Text> : null}
                     </View>
                   </Card>
                 </Pressable>
@@ -183,9 +179,9 @@ export function ProposalResultsScreen() {
             })}
           </View>
         ) : (
-          <Card className="gap-2 rounded-xl border border-border bg-card px-4 py-5 shadow-none">
-            <Text className="text-base font-semibold">No free slots found</Text>
-            <Text className="text-sm leading-5 text-muted-foreground">
+          <Card size="roomy" className="gap-2">
+            <Text variant="emphasis">No free slots found</Text>
+            <Text variant="bodySecondary">
               Try a wider date range or a shorter duration to find times that work for the group.
             </Text>
           </Card>
@@ -197,11 +193,11 @@ export function ProposalResultsScreen() {
           {selectedSlotIds.length ? `${selectedSlotIds.length} ${selectedSlotIds.length === 1 ? 'slot' : 'slots'} selected` : 'Select at least one slot'}
         </Text>
         <Button
-          size="lg"
-          className="h-14 w-full rounded-2xl"
+          size="xl"
+          className="w-full"
           disabled={!selectedSlotIds.length || !group}
           onPress={submitProposal}>
-          <Text className="text-base font-semibold">Send for group vote</Text>
+          <Text variant="emphasis">Send for group vote</Text>
         </Button>
       </View>
     </View>

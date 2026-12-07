@@ -40,10 +40,10 @@ export function PlanCard({ data, onPress }: { data: PlanCardData; onPress: () =>
 
   return (
     <Pressable accessibilityRole="button" accessibilityLabel={`View ${plan.title}`} onPress={onPress} className="gap-1.5 active:opacity-80">
-      <Card className="flex-row items-center justify-between gap-3 rounded-xl border border-border bg-card px-3 py-3 shadow-none">
+      <Card size="compact" className="flex-row items-center justify-between gap-3">
         <View className="flex-1 gap-0.5">
-          <Text className="text-base font-semibold" numberOfLines={1}>{plan.title}</Text>
-          <Text className="text-sm text-muted-foreground" numberOfLines={1}>
+          <Text variant="emphasis" numberOfLines={1}>{plan.title}</Text>
+          <Text variant="secondary" numberOfLines={1}>
             {groupName} · {formatDuration(plan.durationMinutes)}
           </Text>
         </View>

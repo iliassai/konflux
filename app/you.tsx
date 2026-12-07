@@ -1,4 +1,5 @@
 import { DefaultSharingRow } from '@/components/you/default-sharing-row';
+import { ButtonVariantsScreen } from '@/components/you/button-variants-screen';
 import { DefaultVisibilityPicker } from '@/components/you/default-visibility-picker';
 import { PreferenceCard } from '@/components/you/preference-card';
 import { ProfileRow } from '@/components/you/profile-row';
@@ -10,19 +11,22 @@ import { ScreenHeading } from '@/components/ui/screen-heading';
 import type { AvailabilityVisibility } from '@/lib/group-store';
 import { Uniwind, useUniwind } from 'uniwind';
 import { ChevronRight } from 'lucide-react-native';
-import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Alert, ScrollView, View } from 'react-native';
 
 export default function YouScreen() {
-  const router = useRouter();
   const { theme, hasAdaptiveThemes } = useUniwind();
+  const [showVariants, setShowVariants] = useState(false);
   const [calendarImportEnabled, setCalendarImportEnabled] = useState(true);
   const [notificationsEnabled, setNotificationsEnabled] = useState(true);
   const [widgetEnabled, setWidgetEnabled] = useState(false);
   const [defaultVisibility, setDefaultVisibility] = useState<AvailabilityVisibility>('busy_only');
   const [visibilityPickerVisible, setVisibilityPickerVisible] = useState(false);
   const selectedTheme: AppTheme = hasAdaptiveThemes ? 'system' : theme;
+
+  if (showVariants) {
+    return <ButtonVariantsScreen onBack={() => setShowVariants(false)} />;
+  }
 
   return (
     <View className="flex-1 bg-background">
@@ -73,23 +77,24 @@ export default function YouScreen() {
         />
 
         <View className="gap-3">
-          <Text className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Theme</Text>
+          <Text variant="sectionLabel">Theme</Text>
           <ThemeSelector value={selectedTheme} onChange={(value) => Uniwind.setTheme(value)} />
         </View>
 
         <Button
-          variant="outline"
-          size="lg"
-          className="h-14 w-full rounded-2xl"
+          variant="destructive"
+          size="xl"
+          className="w-full"
           onPress={() => Alert.alert('Sign out', 'Sign out will be available after authentication is added.')}>
-          <Text className="text-base font-semibold text-destructive">Sign out</Text>
+          <Text variant="emphasis">Sign out</Text>
         </Button>
 
         <Button
           variant="outline"
-          className="h-12 w-full justify-between rounded-xl"
-          onPress={() => router.push('/you/button-variants')}>
-          <Text className="text-sm font-semibold">Test variants</Text>
+          size="fieldSm"
+          className="w-full justify-between"
+          onPress={() => setShowVariants(true)}>
+          <Text variant="emphasis">Test variants</Text>
           <Icon as={ChevronRight} className="size-5 text-muted-foreground" />
         </Button>
       </ScrollView>

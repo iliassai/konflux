@@ -1,4 +1,5 @@
 import { Card } from '@/components/ui/card';
+import { Switch } from '@/components/ui/switch';
 import { Text } from '@/components/ui/text';
 import { SettingsSwitch } from '@/components/you/settings-switch';
 import { View } from 'react-native';
@@ -8,16 +9,27 @@ type PreferenceCardProps = {
   description: string;
   value: boolean;
   onValueChange: (value: boolean) => void;
+  switchStyle?: 'custom' | 'rnr';
 };
 
-export function PreferenceCard({ title, description, value, onValueChange }: PreferenceCardProps) {
+export function PreferenceCard({
+  title,
+  description,
+  value,
+  onValueChange,
+  switchStyle = 'custom',
+}: PreferenceCardProps) {
   return (
-    <Card className="flex-row items-center justify-between gap-3 rounded-xl border border-border bg-card px-4 py-4 shadow-none">
+    <Card size="comfortable" className="flex-row items-center justify-between">
       <View className="flex-1 gap-0.5">
-        <Text className="text-base font-semibold">{title}</Text>
-        <Text className="text-sm text-muted-foreground">{description}</Text>
+        <Text variant="emphasis">{title}</Text>
+        <Text variant="secondary">{description}</Text>
       </View>
-      <SettingsSwitch value={value} onValueChange={onValueChange} label={title} />
+      {switchStyle === 'rnr' ? (
+        <Switch accessibilityLabel={title} checked={value} onCheckedChange={onValueChange} />
+      ) : (
+        <SettingsSwitch value={value} onValueChange={onValueChange} label={title} />
+      )}
     </Card>
   );
 }

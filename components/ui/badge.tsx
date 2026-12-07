@@ -26,11 +26,18 @@ const badgeVariants = cva(
           'bg-destructive border-transparent',
           Platform.select({ web: '[a&]:hover:bg-destructive/90' })
         ),
+        positive: cn('bg-positive border-transparent', Platform.select({ web: '[a&]:hover:bg-positive/90' })),
+        soft: 'bg-accent-soft border-transparent',
         outline: Platform.select({ web: '[a&]:hover:bg-accent [a&]:hover:text-accent-foreground' }),
+      },
+      size: {
+        default: 'rounded-full px-2 py-0.5',
+        compact: 'rounded-md px-3 py-1',
       },
     },
     defaultVariants: {
       variant: 'default',
+      size: 'default',
     },
   }
 );
@@ -40,12 +47,19 @@ const badgeTextVariants = cva('text-xs font-medium', {
     variant: {
       default: 'text-primary-foreground',
       secondary: 'text-secondary-foreground',
-      destructive: 'text-white',
+      destructive: 'text-primary-foreground',
+      positive: 'text-primary-foreground',
+      soft: 'text-foreground',
       outline: 'text-foreground',
+    },
+    size: {
+      default: '',
+      compact: '',
     },
   },
   defaultVariants: {
     variant: 'default',
+    size: 'default',
   },
 });
 
@@ -54,11 +68,11 @@ type BadgeProps = React.ComponentProps<typeof View> &
     asChild?: boolean;
   } & VariantProps<typeof badgeVariants>;
 
-function Badge({ className, variant, asChild, ...props }: BadgeProps) {
+function Badge({ className, variant, size, asChild, ...props }: BadgeProps) {
   const Component = asChild ? Slot : View;
   return (
-    <TextClassContext.Provider value={badgeTextVariants({ variant })}>
-      <Component className={cn(badgeVariants({ variant }), className)} {...props} />
+    <TextClassContext.Provider value={badgeTextVariants({ variant, size })}>
+      <Component className={cn(badgeVariants({ variant, size }), className)} {...props} />
     </TextClassContext.Provider>
   );
 }
