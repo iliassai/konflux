@@ -26,7 +26,7 @@ export function DefaultSharingRow({ value, onPress }: DefaultSharingRowProps) {
           <Text variant="secondary">What new groups can see</Text>
         </View>
         <View className="flex-row items-center gap-1">
-          <Text className="text-sm font-medium text-muted-foreground">{labels[value]}</Text>
+          <Text variant="secondaryMedium">{labels[value]}</Text>
           <Icon as={ChevronRight} className="size-[18px] text-muted-foreground" />
         </View>
       </Card>

@@ -17,8 +17,8 @@ export function GroupInviteLink({
   return (
     <Card size="compact" className="flex-row items-center gap-2 py-2">
       <View className="min-w-0 flex-1 gap-0.5">
-        <Text className="text-[10px] font-semibold tracking-wider text-muted-foreground">INVITE LINK</Text>
-        <Text className="text-sm font-semibold" numberOfLines={1} ellipsizeMode="middle">
+        <Text variant="microLabel">INVITE LINK</Text>
+        <Text variant="compactTitle" numberOfLines={1} ellipsizeMode="middle">
           {link.replace(/^https:\/\//, '')}
         </Text>
       </View>

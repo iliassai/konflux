@@ -18,7 +18,7 @@ export function ProposalChoiceChip({
       accessibilityRole="radio"
       onPress={onPress}
     >
-      <Text className="text-sm">{label}</Text>
+      <Text variant="secondary" className="text-foreground">{label}</Text>
     </SelectionChip>
   );
 }

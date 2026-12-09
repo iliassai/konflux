@@ -2,10 +2,10 @@ import { CalendarDayCell } from '@/components/calendar/calendar-day-cell';
 import { EventAccent } from '@/components/events/event-accent';
 import { Badge, type BadgeProps } from '@/components/ui/badge';
 import { Button, type ButtonProps } from '@/components/ui/button';
-import { Card, type CardProps } from '@/components/ui/card';
+import { Card, CardContent, type CardProps } from '@/components/ui/card';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Icon } from '@/components/ui/icon';
-import { modalSurfaceVariants } from '@/components/ui/modal-surfaces';
+import { modalBackdropVariants, modalSurfaceVariants } from '@/components/ui/modal-surfaces';
 import { ScreenBackButton } from '@/components/ui/screen-back-button';
 import { SelectionChip } from '@/components/ui/selection-chip';
 import { SelectionIndicator } from '@/components/ui/selection-indicator';
@@ -32,6 +32,7 @@ const buttonVariants: {
   { name: 'Soft', description: 'Soft accent action', variant: 'soft', label: 'Vote' },
   { name: 'Ghost', description: 'Low emphasis action', variant: 'ghost', label: 'Skip for now' },
   { name: 'Link', description: 'Inline navigation action', variant: 'link', label: 'Learn more' },
+  { name: 'Field', description: 'Selectable form value', variant: 'field', label: 'Choose date' },
 ];
 
 const badgeVariants: { variant: NonNullable<BadgeProps['variant']>; label: string }[] = [
@@ -77,9 +78,33 @@ export function ButtonVariantsScreen({ onBack }: { onBack: () => void }) {
       </View>
 
       <View className="gap-3">
+        <SectionTitle>TEXT VARIANTS</SectionTitle>
+        <Text variant="pageTitle">Page title</Text>
+        <Text variant="dialogTitle">Dialog title</Text>
+        <Text variant="cardTitleLarge">Large card title</Text>
+        <Text variant="cardTitle">Card title</Text>
+        <Text variant="compactTitle">Compact title</Text>
+        <Text variant="emphasis">Emphasized body text</Text>
+        <Text variant="subheading">Subheading</Text>
+        <Text variant="sectionLabel">SECTION LABEL</Text>
+        <Text variant="microLabel">MICRO LABEL</Text>
+        <Text variant="eyebrow">Eyebrow</Text>
+        <Text variant="secondary">Secondary body text</Text>
+        <Text variant="secondaryMedium">Medium secondary text</Text>
+        <Text variant="status">Status label</Text>
+        <Text variant="bodySecondary">Longer supporting text that wraps naturally across the available width.</Text>
+        <Text variant="caption">Caption text</Text>
+        <Text variant="captionBody">Caption text with multiline leading</Text>
+        <Text variant="captionEmphasis">Emphasized caption</Text>
+        <Text variant="avatarInitials">IE</Text>
+        <Text variant="todoTitle">To-do title</Text>
+        <Text variant="completedTodo">Completed to-do</Text>
+      </View>
+
+      <View className="gap-3">
         <SectionTitle>BUTTON VARIANTS</SectionTitle>
         {buttonVariants.map(({ name, description, variant, label }) => (
-          <Card key={variant} size="compact" className="flex-row items-center justify-between gap-3 bg-gray-100">
+          <Card key={variant} size="compact" className="flex-row items-center justify-between gap-3">
             <View className="flex-1 gap-0.5">
               <Text variant="emphasis">{name}</Text>
               <Text variant="caption">{description}</Text>
@@ -122,6 +147,7 @@ export function ButtonVariantsScreen({ onBack }: { onBack: () => void }) {
           {badgeVariants.map(({ variant, label }) => (
             <Badge key={variant} variant={variant}><Text>{label}</Text></Badge>
           ))}
+          <Badge variant="outline" size="compact"><Text>Compact</Text></Badge>
         </View>
       </View>
 
@@ -131,6 +157,27 @@ export function ButtonVariantsScreen({ onBack }: { onBack: () => void }) {
           <Card key={variant} variant={variant} size="compact">
             <Text variant="emphasis">{label}</Text>
             <Text variant="secondary">Reusable surface treatment from the shared Card.</Text>
+          </Card>
+        ))}
+      </View>
+
+      <View className="gap-3">
+        <SectionTitle>CARD SIZES</SectionTitle>
+        {(['compact', 'default', 'comfortable', 'roomy', 'flush'] as const).map((size) => (
+          <Card key={size} size={size}>
+            <Text variant="emphasis">{size}</Text>
+          </Card>
+        ))}
+      </View>
+
+      <View className="gap-3">
+        <SectionTitle>CARD CONTENT PADDING</SectionTitle>
+        {(['compact', 'default'] as const).map((size) => (
+          <Card key={size} size="flush">
+            <CardContent size={size} className="gap-1 py-3">
+              <Text variant="emphasis">{size} content</Text>
+              <Text variant="secondary">CardContent padding example.</Text>
+            </CardContent>
           </Card>
         ))}
       </View>
@@ -147,6 +194,13 @@ export function ButtonVariantsScreen({ onBack }: { onBack: () => void }) {
             </SelectionChip>
           </View>
         ))}
+        <View className="flex-row flex-wrap items-center gap-2">
+          {(['sm', 'md', 'lg'] as const).map((size) => (
+            <SelectionChip key={size} appearance="outline" selected size={size} onPress={() => {}}>
+              <Text>{size}</Text>
+            </SelectionChip>
+          ))}
+        </View>
         <View className="flex-row items-center gap-4">
           <View className="flex-row items-center gap-2">
             <SelectionIndicator selected={false} shape="radio" />
@@ -155,6 +209,10 @@ export function ButtonVariantsScreen({ onBack }: { onBack: () => void }) {
           <View className="flex-row items-center gap-2">
             <SelectionIndicator selected shape="radio" />
             <Text variant="secondary">Radio on</Text>
+          </View>
+          <View className="flex-row items-center gap-2">
+            <SelectionIndicator selected shape="radio" size="md" />
+            <Text variant="secondary">Large radio</Text>
           </View>
         </View>
         <View className="flex-row items-center gap-2">
@@ -210,6 +268,15 @@ export function ButtonVariantsScreen({ onBack }: { onBack: () => void }) {
             <Text variant="secondary">Used by the date and time picker dialogs.</Text>
           </View>
         </View>
+        {(['light', 'default', 'strong'] as const).map((strength) => (
+          <View key={strength} className="h-20 overflow-hidden rounded-xl bg-card">
+            <View className={modalBackdropVariants({ alignment: 'center', strength })}>
+              <View className={modalSurfaceVariants({ variant: 'dialog' })}>
+                <Text variant="caption">{strength} backdrop</Text>
+              </View>
+            </View>
+          </View>
+        ))}
       </View>
 
       <View className="gap-3">

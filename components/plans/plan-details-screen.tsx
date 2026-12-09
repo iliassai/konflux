@@ -99,7 +99,7 @@ export function PlanDetailsScreen() {
 
             {plan.status === 'voting' ? (
               <Card size="default" className="gap-1">
-                <Text className="font-semibold">
+                <Text variant="cardTitle">
                   {respondedMemberIds.size} of {memberIds.length} members responded
                 </Text>
                 <Text variant="secondary">
@@ -112,7 +112,7 @@ export function PlanDetailsScreen() {
               <Card variant="success" className="flex-row items-center gap-3">
                 <Icon as={Check} className="size-5 text-positive" />
                 <View className="flex-1 gap-0.5">
-                  <Text className="font-semibold">Time confirmed</Text>
+                  <Text variant="cardTitle">Time confirmed</Text>
                   <Text variant="secondary">
                     {formatDate(confirmedSlot.startsAt)} · {formatTime(confirmedSlot.startsAt)}–{formatTime(confirmedSlot.endsAt)}
                   </Text>
@@ -142,7 +142,7 @@ export function PlanDetailsScreen() {
                       size="default">
                       <View className="flex-row items-start justify-between gap-3">
                         <View className="flex-1 gap-1">
-                          <Text className="font-semibold">{formatDate(slot.startsAt)}</Text>
+                          <Text variant="emphasis">{formatDate(slot.startsAt)}</Text>
                           <View className="flex-row items-center gap-1.5">
                             <Icon as={Clock3} className="size-4 text-muted-foreground" />
                             <Text variant="secondary">
@@ -150,7 +150,7 @@ export function PlanDetailsScreen() {
                             </Text>
                           </View>
                         </View>
-                        <Text className="text-sm font-semibold text-primary">
+                        <Text variant="emphasis" className="text-primary">
                           {voteCount} {voteCount === 1 ? 'vote' : 'votes'}
                         </Text>
                       </View>
@@ -167,13 +167,13 @@ export function PlanDetailsScreen() {
                           {selectedByCurrentUser ? 'You voted for this time' : `${voteCount} of ${memberIds.length} members`}
                         </Text>
                         {isConfirmed ? (
-                          <Text className="text-xs font-semibold text-positive">Confirmed</Text>
+                        <Text variant="captionEmphasis" className="text-positive">Confirmed</Text>
                         ) : isCreator && plan.status === 'voting' ? (
                           <Button
                             size="sm"
                             onPress={() => requestConfirmation(slot.id, slotLabel)}
                             className="rounded-lg px-3">
-                            <Text className="text-xs">Confirm time</Text>
+                            <Text variant="caption">Confirm time</Text>
                           </Button>
                         ) : null}
                       </View>
@@ -188,7 +188,7 @@ export function PlanDetailsScreen() {
             )}
 
             {plan.status === 'voting' && !isCreator ? (
-              <Text className="text-center text-sm text-muted-foreground">
+              <Text variant="secondary" className="text-center">
                 The creator, {creatorName}, can confirm the final time.
               </Text>
             ) : null}

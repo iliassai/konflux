@@ -47,9 +47,9 @@ export function PlanCard({ data, onPress }: { data: PlanCardData; onPress: () =>
             {groupName} · {formatDuration(plan.durationMinutes)}
           </Text>
         </View>
-        <Text className="text-sm font-semibold text-muted-foreground">{statusLabel}</Text>
+        <Text variant="status">{statusLabel}</Text>
       </Card>
-      <Text className="px-1 text-sm text-muted-foreground">{summary}</Text>
+      <Text variant="secondary" className="px-1">{summary}</Text>
     </Pressable>
   );
 }

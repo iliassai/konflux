@@ -66,7 +66,7 @@ export function PlanVoteModal({
           <View className="mb-4 flex-row items-start justify-between gap-3">
             <View className="flex-1 gap-1">
               <Text variant="secondary">{groupName} · Vote</Text>
-              <Text className="text-2xl font-bold">{plan?.title ?? 'Plan vote'}</Text>
+              <Text variant="dialogTitle">{plan?.title ?? 'Plan vote'}</Text>
               <Text variant="secondary">Select every time that works for you.</Text>
             </View>
             <Button
@@ -106,7 +106,7 @@ export function PlanVoteModal({
           </ScrollView>
 
           <View className="gap-2 pt-2">
-            <Text className="text-center text-xs text-muted-foreground">
+            <Text variant="caption" className="text-center">
               {selectedSlotIds.length ? `${selectedSlotIds.length} ${selectedSlotIds.length === 1 ? 'time' : 'times'} selected` : 'Select at least one time'}
             </Text>
             <Button size="xl" className="w-full" disabled={!selectedSlotIds.length} onPress={handleSubmit}>

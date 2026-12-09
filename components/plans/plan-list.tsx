@@ -55,8 +55,8 @@ export function PlanList({ view }: { view: PlanListView }) {
       contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 16 }}
       ListEmptyComponent={
         <View className="items-center gap-1 py-12">
-          <Text className="font-semibold">No {view} plans</Text>
-          <Text className="text-center text-sm text-muted-foreground">
+          <Text variant="cardTitle">No {view} plans</Text>
+          <Text variant="secondary" className="text-center">
             New group plans will show up here.
           </Text>
         </View>

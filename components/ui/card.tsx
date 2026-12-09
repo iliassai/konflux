@@ -1,4 +1,4 @@
-import { Text, TextClassContext } from '@/components/ui/text';
+import { Text } from '@/components/ui/text';
 import { cn } from '@/lib/utils';
 import { cva, type VariantProps } from 'class-variance-authority';
 import { View } from 'react-native';
@@ -36,11 +36,7 @@ function Card({
   size,
   ...props
 }: CardProps) {
-  return (
-    <TextClassContext.Provider value="text-card-foreground">
-      <View className={cn(cardVariants({ variant, size }), className)} {...props} />
-    </TextClassContext.Provider>
-  );
+  return <View className={cn(cardVariants({ variant, size }), className)} {...props} />;
 }
 
 function CardHeader({

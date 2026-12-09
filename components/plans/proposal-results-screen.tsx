@@ -168,7 +168,7 @@ export function ProposalResultsScreen() {
                       </View>
                     </View>
                     <View className="items-end gap-0.5">
-                      <Text className={`text-sm font-semibold ${everyoneFree ? 'text-positive' : 'text-primary'}`}>
+                      <Text variant="emphasis" className={everyoneFree ? 'text-positive' : 'text-primary'}>
                         {slot.availableMemberIds.length}/{slot.totalMembers} free
                       </Text>
                       {everyoneFree ? <Text variant="caption">Everyone</Text> : null}
@@ -189,7 +189,7 @@ export function ProposalResultsScreen() {
       </ScrollView>
 
       <View className="gap-2 px-5 pb-4 pt-2">
-        <Text className="text-center text-xs text-muted-foreground">
+        <Text variant="caption" className="text-center">
           {selectedSlotIds.length ? `${selectedSlotIds.length} ${selectedSlotIds.length === 1 ? 'slot' : 'slots'} selected` : 'Select at least one slot'}
         </Text>
         <Button

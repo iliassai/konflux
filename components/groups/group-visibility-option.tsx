@@ -35,7 +35,7 @@ export function GroupVisibilityOption({ option, selected, onSelect }: GroupVisib
         className="flex-row items-center gap-3">
         <SelectionIndicator selected={selected} shape="radio" />
         <View className="flex-1 gap-0.5">
-          <Text className="font-semibold">{option.title}</Text>
+          <Text variant="emphasis">{option.title}</Text>
           <Text variant="caption">{option.description}</Text>
         </View>
       </Card>

@@ -112,7 +112,7 @@ export function GroupDetailsScreen({
           </View>
 
           <Card variant="canvas" size="compact">
-            <Text className="text-xs leading-5 text-muted-foreground">{visibilityPreviews[visibility]}</Text>
+            <Text variant="captionBody">{visibilityPreviews[visibility]}</Text>
           </Card>
         </>
       ) : (
@@ -121,7 +121,7 @@ export function GroupDetailsScreen({
       {toastMessage ? (
         <View pointerEvents="none" className="absolute bottom-5 left-5 right-5 items-center">
           <View className="rounded-xl bg-foreground px-4 py-3">
-            <Text className="text-sm font-medium text-background">{toastMessage}</Text>
+            <Text variant="secondaryMedium" className="text-background">{toastMessage}</Text>
           </View>
         </View>
       ) : null}

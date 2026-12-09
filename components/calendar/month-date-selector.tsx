@@ -31,7 +31,7 @@ export function MonthDateSelector({ selectedDate, onDateChange }: MonthDateSelec
           className="size-9 px-0 py-0">
           <Icon as={ChevronLeft} className="size-5 text-muted-foreground" />
         </Button>
-        <Text className="font-semibold">
+        <Text variant="emphasis">
           {new Intl.DateTimeFormat('en-US', { month: 'long', year: 'numeric' }).format(selectedDate)}
         </Text>
         <Button
@@ -47,7 +47,7 @@ export function MonthDateSelector({ selectedDate, onDateChange }: MonthDateSelec
       <View className="flex-row">
         {weekdayLetters.map((letter, index) => (
           <View key={`${letter}-${index}`} className="flex-1 items-center py-1">
-            <Text className="text-sm font-medium text-muted-foreground">{letter}</Text>
+            <Text variant="secondaryMedium">{letter}</Text>
           </View>
         ))}
       </View>

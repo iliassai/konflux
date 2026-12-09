@@ -1,105 +1,36 @@
-# Button variants in Konflux
+# Shared UI variants
 
-This guide explains how the shared button works, which styles it offers, and how to use or extend it. The examples match the current implementation in [`components/ui/button.tsx`](../components/ui/button.tsx).
+Konflux uses shared UI components for recurring appearance and interaction patterns. Their variants use semantic classes from `global.css`, so light and dark themes keep the same Nord palette. Use a variant for a repeated meaning or surface; keep one-off layout choices in the screen's `className`.
 
-## The basic idea
+The gallery is available from **You → Test variants**. It previews text styles, buttons, badges, card surfaces and sizes, selection chips and markers, text fields, switches, checkboxes, modal surfaces, calendar day states, and event accents using the currently selected theme.
 
-Use the shared `Button` for actions so screens share the same shape, spacing, press feedback, and theme colors. Choose a **variant** for the action's visual importance and a **size** for its touch target. The component is a React Native `Pressable` styled with Uniwind classes and the app's Nordic theme tokens.
+## Buttons
 
 ```tsx
-import { Button } from '@/components/ui/button';
-import { Text } from '@/components/ui/text';
-
-<Button variant="default" onPress={saveChanges}>
-  <Text>Save changes</Text>
+<Button variant="default" size="xl" onPress={save}>
+  <Text>Save</Text>
 </Button>
 ```
 
-`Button` takes its visible content as children. Use the shared `Text` component inside it: the button provides a text style context, which applies the right foreground color for the selected variant.
+Variants: `default`, `destructive`, `destructiveOutline`, `destructiveGhost`, `outline`, `secondary`, `soft`, `ghost`, `link`, and `field`.
 
-## Available variants
+Sizes: `sm`, `default`, `lg`, `xl`, `field`, `fieldSm`, `back`, `fab`, and `icon`. Use `className` for layout (for example, `w-full` or `justify-between`). Icon-only buttons need an accessibility label.
 
-| Variant | Use it for | Theme treatment |
-|---|---|---|
-| `default` | The main action in a section or flow | Nordic primary fill |
-| `destructive` | Removing, deleting, or other destructive actions | Nordic negative fill |
-| `outline` | A secondary action that should remain easy to find | Background fill and border |
-| `secondary` | A supporting action with less emphasis than the primary | Nordic secondary fill |
-| `ghost` | A low-emphasis action in a row or compact area | No permanent fill; pressed state uses the accent surface |
-| `link` | Inline navigation or a text-like action | Primary-colored text |
+## Other shared variants
 
-Choose a variant by the action's meaning, not just by which color you prefer. Usually a screen should have one visually dominant primary action; use outline, secondary, ghost, or link for supporting actions.
+- `Card`: surfaces `surface`, `soft`, `selected`, `success`, `canvas`; sizes `compact`, `default`, `comfortable`, `roomy`, or `flush`. `CardContent` separately supports `default` and `compact` padding.
+- `Text`: semantic roles including `screenTitle`, `pageTitle`, `dialogTitle`, `cardTitleLarge`, `cardTitle`, `compactTitle`, `emphasis`, `microLabel`, `sectionLabel`, `subheading`, `secondary`, `secondaryMedium`, `status`, `bodySecondary`, `caption`, `captionBody`, `captionEmphasis`, and `avatarInitials`, plus to-do states.
+- `Badge`: `default`, `secondary`, `destructive`, `positive`, `soft`, or `outline`, with default or compact sizing.
+- `SelectionChip`: `solid`, `soft`, `outline`, or `text` appearance, selected state, and `sm`/`md`/`lg` sizing.
+- `SelectionIndicator`: radio or checkbox shape, selected state, and `sm`/`md` sizing.
+- `TextField`: `sm`/`md` size and default/invalid state.
+- `Checkbox`: `sm`/`md` sizing. The RNR switch and checkbox remain available where those components are specifically desired.
+- `CalendarDayCell`: week/month layout with selected, today, and outside-month states.
+- `EventAccent`: `primary`, `positive`, or `violet` theme accent.
+- `modalSurfaceVariants`: sheet and dialog surfaces. `modalBackdropVariants` controls bottom/center alignment and light/default/strong scrims.
 
-## Use a variant in a screen
+## Theme and implementation
 
-```tsx
-<Button variant="default" onPress={handleCreate}>
-  <Text>Create group</Text>
-</Button>
+Shared component styles live in `components/ui`. Their semantic colors (such as `bg-primary`, `text-muted-foreground`, `border-border`, and `bg-accent-soft`) resolve through the light and dark Nord tokens in `global.css`. For native props that need color strings, `useThemeColors` in `lib/theme.ts` reads those same CSS variables through Uniwind. `NativeTabs`, text input placeholders, and the date/time picker use it. Avoid raw color values in screens. For data-driven color, such as an event's category stripe, define a controlled mapping to theme tokens instead of embedding arbitrary colors.
 
-<Button variant="outline" onPress={handleJoin}>
-  <Text>Join with invite code</Text>
-</Button>
-
-<Button variant="destructive" onPress={handleDelete}>
-  <Text>Delete group</Text>
-</Button>
-```
-
-The button examples screen in **You → Test variants** previews all six styles together. Its route is `/you/button-variants`.
-
-## Sizes and layout
-
-The `size` prop controls the default height and horizontal padding:
-
-```tsx
-<Button size="sm" variant="secondary" onPress={handleLater}>
-  <Text>Later</Text>
-</Button>
-
-<Button size="lg" className="w-full" variant="default" onPress={handleContinue}>
-  <Text>Continue</Text>
-</Button>
-```
-
-Available sizes are `sm`, `default` (the default), `lg`, and `icon`. Add `className` for layout adjustments such as `w-full`, `rounded-xl`, or `justify-between`. Keep a button's colors tied to its semantic variant; if a repeated action needs a different meaning or contrast, add a named variant rather than restyling individual screens.
-
-For an icon-only button, use the `icon` size and give it an accessibility label:
-
-```tsx
-import { Button } from '@/components/ui/button';
-import { Icon } from '@/components/ui/icon';
-import { Text } from '@/components/ui/text';
-import { Plus } from 'lucide-react-native';
-
-<Button
-  size="icon"
-  variant="default"
-  accessibilityLabel="Add an item"
-  onPress={handleAdd}>
-  <Icon as={Plus} />
-</Button>
-```
-
-## Disabled buttons
-
-Pass `disabled` when the action cannot be taken yet. The shared component dims disabled buttons, and the underlying `Pressable` prevents presses. Keep the reason clear in nearby text when it is not obvious.
-
-```tsx
-<Button variant="default" disabled={!formIsValid} onPress={handleSubmit}>
-  <Text>Create plan</Text>
-</Button>
-```
-
-## How the variants are implemented
-
-`buttonVariants` in `components/ui/button.tsx` defines the button surface and layout for each `variant` and `size`. `buttonTextVariants` defines the matching text color and pressed text treatment. Both use semantic Uniwind classes such as `bg-primary`, `text-primary-foreground`, `border-border`, and `text-destructive`, which resolve through the light and dark Nord palettes in [`global.css`](../global.css).
-
-When adding a new variant:
-
-1. Confirm a real screen needs a distinct action role.
-2. Add its surface and pressed styles under `buttonVariants` using existing semantic theme tokens.
-3. Add its readable text style under `buttonTextVariants` so foreground and background contrast stay paired.
-4. Preview it in **You → Test variants** in both light and dark themes.
-
-Prefer adding the smallest useful change to the shared component. Do not create a separate button implementation for a screen that only needs a different width or alignment; those belong in `className`.
+When a repeated style is needed, first check the shared component and extend it with a named semantic variant if it represents a real reusable state. Do not add variants just to remove every local class: spacing, alignment, and screen-specific composition belong close to the screen.

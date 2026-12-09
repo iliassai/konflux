@@ -4,7 +4,7 @@ import { TextField } from '@/components/ui/text-field';
 import { ScreenBackButton } from '@/components/ui/screen-back-button';
 import { modalBackdropVariants, modalSurfaceVariants } from '@/components/ui/modal-surfaces';
 import { CURRENT_USER_ID, useGroupStore } from '@/lib/group-store';
-import { THEME } from '@/lib/theme';
+import { useThemeColors } from '@/lib/theme';
 import { toCalendarDateKey } from '@/lib/calendar-dates';
 import DateTimePicker from '@expo/ui/community/datetime-picker';
 import { router } from 'expo-router';
@@ -59,7 +59,7 @@ export function ProposePlanScreen() {
     dateRangeIsValid
   );
 
-  const colors = THEME[theme === 'dark' ? 'nord-dark' : 'nord-light'];
+  const colors = useThemeColors();
   const pickerAccentColor = colors.primary;
   const pickerThemeVariant = theme === 'dark' ? 'dark' : 'light';
 
@@ -160,7 +160,7 @@ export function ProposePlanScreen() {
                 state={!customDurationIsValid ? 'invalid' : 'default'}
               />
               {!customDurationIsValid && customHours ? (
-                <Text className="text-xs text-destructive">Enter a duration between 0.5 and 12 hours.</Text>
+                <Text variant="caption" className="text-destructive">Enter a duration between 0.5 and 12 hours.</Text>
               ) : null}
             </View>
           ) : null}

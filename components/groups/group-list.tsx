@@ -90,8 +90,8 @@ export function GroupList() {
       contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 4, paddingBottom: 16 }}
       ListEmptyComponent={
         <View className="items-center py-12">
-          <Text className="font-semibold">No groups yet</Text>
-          <Text className="mt-1 text-center text-sm text-muted-foreground">
+          <Text variant="cardTitle">No groups yet</Text>
+          <Text variant="secondary" className="mt-1 text-center">
             Create a group or join one with an invite code.
           </Text>
         </View>

@@ -26,7 +26,7 @@ export function TodoList({ date }: { date: Date }) {
               {todo.title}
             </Text>
             <Badge variant="secondary">
-              <Text className="text-xs">{todo.privacy}</Text>
+              <Text variant="caption">{todo.privacy}</Text>
             </Badge>
           </CardContent>
         </Card>

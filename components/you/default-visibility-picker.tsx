@@ -37,7 +37,7 @@ export function DefaultVisibilityPicker({ visible, value, onSelect, onClose }: D
           className="flex-1"
         />
         <View className={modalSurfaceVariants({ variant: 'sheet' })}>
-          <Text className="text-lg font-semibold">Default group visibility</Text>
+          <Text variant="cardTitleLarge">Default group visibility</Text>
           <Text variant="secondary">Choose what new groups can see.</Text>
           {options.map((option) => {
             const selected = option.value === value;
@@ -54,7 +54,7 @@ export function DefaultVisibilityPicker({ visible, value, onSelect, onClose }: D
                   size="comfortable"
                   className="flex-row items-center justify-between">
                   <View className="gap-0.5">
-                    <Text className="font-semibold">{option.title}</Text>
+                    <Text variant="emphasis">{option.title}</Text>
                     <Text variant="secondary">{option.description}</Text>
                   </View>
                   {selected && <Icon as={Check} className="size-5 text-primary" />}

@@ -16,15 +16,24 @@ const textVariants = cva(
       variant: {
         default: '',
         screenTitle: 'text-3xl font-bold',
+        pageTitle: 'text-2xl font-bold',
         dialogTitle: 'text-2xl font-bold',
         cardTitleLarge: 'text-lg font-bold',
         cardTitle: 'text-base font-semibold',
+        compactTitle: 'text-sm font-semibold',
         emphasis: 'text-base font-semibold',
         eyebrow: 'text-xs text-muted-foreground',
+        microLabel: 'text-[10px] font-semibold tracking-wider text-muted-foreground',
         sectionLabel: 'text-xs font-semibold uppercase tracking-wider text-muted-foreground',
+        subheading: 'text-base text-muted-foreground',
         secondary: 'text-sm text-muted-foreground',
+        secondaryMedium: 'text-sm font-medium text-muted-foreground',
+        status: 'text-sm font-semibold text-muted-foreground',
         bodySecondary: 'text-sm leading-5 text-muted-foreground',
         caption: 'text-xs text-muted-foreground',
+        captionBody: 'text-xs leading-5 text-muted-foreground',
+        captionEmphasis: 'text-xs font-semibold',
+        avatarInitials: 'text-[10px] font-semibold text-primary',
         todoTitle: 'font-medium',
         completedTodo: 'font-medium text-muted-foreground line-through',
         h1: cn(
@@ -60,7 +69,11 @@ type TextVariant = NonNullable<TextVariantProps['variant']>;
 
 const ROLE: Partial<Record<TextVariant, Role>> = {
   screenTitle: 'heading',
+  pageTitle: 'heading',
+  dialogTitle: 'heading',
+  cardTitleLarge: 'heading',
   cardTitle: 'heading',
+  sectionLabel: 'heading',
   h1: 'heading',
   h2: 'heading',
   h3: 'heading',
@@ -71,7 +84,11 @@ const ROLE: Partial<Record<TextVariant, Role>> = {
 
 const ARIA_LEVEL: Partial<Record<TextVariant, string>> = {
   screenTitle: '1',
+  pageTitle: '1',
+  dialogTitle: '1',
+  cardTitleLarge: '3',
   cardTitle: '3',
+  sectionLabel: '2',
   h1: '1',
   h2: '2',
   h3: '3',

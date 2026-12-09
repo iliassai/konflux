@@ -20,12 +20,12 @@ export function MemberAvatarStack({ members, totalMembers, maxVisible = 3 }: Mem
           accessible
           accessibilityLabel={member.name}
           className={`size-8 items-center justify-center rounded-full border-2 border-card bg-accent-soft ${index > 0 ? '-ml-2' : ''}`}>
-          <Text className="text-[10px] font-semibold text-primary">{member.initials}</Text>
+          <Text variant="avatarInitials">{member.initials}</Text>
         </View>
       ))}
       {remaining > 0 && (
         <View className="-ml-2 size-8 items-center justify-center rounded-full border-2 border-card bg-accent-soft">
-          <Text className="text-[10px] font-semibold text-primary">+{remaining}</Text>
+          <Text variant="avatarInitials">+{remaining}</Text>
         </View>
       )}
     </View>

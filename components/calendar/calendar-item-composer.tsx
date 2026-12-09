@@ -7,7 +7,7 @@ import { ProposalChoiceChip } from '@/components/plans/proposal-choice-chip';
 import { toCalendarDateKey } from '@/lib/calendar-dates';
 import { useEventStore } from '@/lib/event-store';
 import { useTodoStore, type TodoPrivacy } from '@/lib/todo-store';
-import { THEME } from '@/lib/theme';
+import { useThemeColors } from '@/lib/theme';
 import DateTimePicker from '@expo/ui/community/datetime-picker';
 import { useEffect, useState } from 'react';
 import {
@@ -55,7 +55,7 @@ function initialTime(date: Date) {
 }
 
 function SectionLabel({ children }: { children: string }) {
-  return <Text className="text-xs font-semibold tracking-wider text-muted-foreground">{children}</Text>;
+  return <Text variant="sectionLabel">{children}</Text>;
 }
 
 export function CalendarItemComposer({
@@ -79,7 +79,7 @@ export function CalendarItemComposer({
   const [privacy, setPrivacy] = useState<TodoPrivacy>('private');
   const [pickerMode, setPickerMode] = useState<PickerMode | null>(null);
   const [pickerDraft, setPickerDraft] = useState(new Date());
-  const colors = THEME[theme === 'dark' ? 'nord-dark' : 'nord-light'];
+  const colors = useThemeColors();
   const pickerAccentColor = colors.primary;
   const pickerThemeVariant = theme === 'dark' ? 'dark' : 'light';
 
@@ -152,7 +152,7 @@ export function CalendarItemComposer({
             {!kind ? (
               <View className="gap-4 px-5 pb-8 pt-5">
                 <View className="gap-1">
-                  <Text className="text-2xl font-bold">Add to calendar</Text>
+                  <Text variant="dialogTitle">Add to calendar</Text>
                   <Text variant="secondary">For {formatDate(selectedDate)}</Text>
                 </View>
                 <Pressable
@@ -180,7 +180,7 @@ export function CalendarItemComposer({
                   <Button variant="link" size="sm" onPress={() => setKind(null)}>
                     <Text>Back</Text>
                   </Button>
-                  <Text className="text-lg font-bold">New {kind === 'todo' ? 'to-do' : 'event'}</Text>
+                  <Text variant="cardTitleLarge">New {kind === 'todo' ? 'to-do' : 'event'}</Text>
                   <Button variant="destructiveGhost" size="sm" onPress={close}>
                     <Text>Cancel</Text>
                   </Button>

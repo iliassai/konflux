@@ -2,6 +2,7 @@
 @import "uniwind";
 @import "tw-animate-css";
 
+/* Native props read these same variables through useThemeColors in lib/theme.ts. */
 @theme {
   --color-background: #ECEFF4;
   --color-surface: #E5E9F0;

@@ -14,7 +14,7 @@ export function EventCard({ event }: EventCardProps) {
       <CardContent size="compact" className="flex-row items-center gap-3">
         <EventAccent accent={event.accent} />
         <View className="flex-1 gap-0.5">
-          <Text className="font-semibold">{event.title}</Text>
+          <Text variant="cardTitle">{event.title}</Text>
           {event.detail ? <Text variant="secondary">{event.detail}</Text> : null}
         </View>
         <Text variant="secondary">{event.time}</Text>

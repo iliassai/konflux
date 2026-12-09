@@ -46,7 +46,7 @@ export function CalendarHeader({ date, view, onViewChange, onTodayPress }: Calen
       {(view === 'week' || !isToday) && (
         <Animated.View layout={LinearTransition.duration(220)} className="h-8 flex-row items-center justify-between">
           {view === 'week' ? (
-            <Text className="text-base text-muted-foreground">{monthLabel}</Text>
+            <Text variant="subheading">{monthLabel}</Text>
           ) : (
             <View />
           )}
@@ -63,7 +63,7 @@ export function CalendarHeader({ date, view, onViewChange, onTodayPress }: Calen
         </Animated.View>
       )}
       <View className="flex-row items-center justify-between">
-        <Text className="flex-1 text-2xl font-bold" numberOfLines={1}>
+        <Text variant="pageTitle" className="flex-1" numberOfLines={1}>
           {title}
         </Text>
         <View className="relative h-10 w-[148px] flex-row rounded-md bg-card p-1">

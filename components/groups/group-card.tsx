@@ -48,7 +48,7 @@ export function GroupCard({
           <Text variant="cardTitle" className="flex-1" numberOfLines={1}>{group.name}</Text>
           {pendingVoteCount > 0 && (
             <Badge variant="outline" size="compact">
-              <Text variant="caption" className="font-semibold">Voting</Text>
+              <Text variant="captionEmphasis">Voting</Text>
             </Badge>
           )}
         </View>

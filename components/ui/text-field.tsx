@@ -1,8 +1,7 @@
 import { cn } from '@/lib/utils';
-import { THEME } from '@/lib/theme';
+import { useThemeColors } from '@/lib/theme';
 import { cva, type VariantProps } from 'class-variance-authority';
 import { TextInput } from 'react-native';
-import { useUniwind } from 'uniwind';
 
 const textFieldVariants = cva('border border-border bg-card px-4 text-base text-foreground', {
   variants: {
@@ -24,8 +23,7 @@ const textFieldVariants = cva('border border-border bg-card px-4 text-base text-
 type TextFieldProps = React.ComponentProps<typeof TextInput> & VariantProps<typeof textFieldVariants>;
 
 function TextField({ className, size, state, placeholderTextColor, ...props }: TextFieldProps) {
-  const { theme } = useUniwind();
-  const colors = THEME[theme === 'dark' ? 'nord-dark' : 'nord-light'];
+  const colors = useThemeColors();
 
   return (
     <TextInput

@@ -1,6 +1,6 @@
 import '@/global.css';
 
-import { NAV_THEME, THEME } from '@/lib/theme';
+import { createNavigationTheme, useThemeColors } from '@/lib/theme';
 import { PortalHost } from '@rn-primitives/portal';
 import { Tabs } from 'expo-router';
 import { ThemeProvider } from 'expo-router/react-navigation';
@@ -15,10 +15,10 @@ export {
 
 export default function RootLayout() {
   const { theme } = useUniwind();
-  const palette = theme === 'dark' ? THEME['nord-dark'] : THEME['nord-light'];
+  const palette = useThemeColors();
 
   return (
-    <ThemeProvider value={NAV_THEME[theme ?? 'light']}>
+    <ThemeProvider value={createNavigationTheme(theme, palette)}>
       <StatusBar style={theme === 'dark' ? 'light' : 'dark'} />
       <Tabs
         screenOptions={{
