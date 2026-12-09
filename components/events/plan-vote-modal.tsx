@@ -4,7 +4,7 @@ import { Icon } from '@/components/ui/icon';
 import { SelectionIndicator } from '@/components/ui/selection-indicator';
 import { modalBackdropVariants, modalSurfaceVariants } from '@/components/ui/modal-surfaces';
 import { Text } from '@/components/ui/text';
-import { CURRENT_USER_ID } from '@/lib/group-store';
+import { CURRENT_USER_ID } from '@/lib/mock-user';
 import { usePlanStore, type Plan } from '@/lib/plan-store';
 import { X } from 'lucide-react-native';
 import { useEffect, useState } from 'react';

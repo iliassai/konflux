@@ -9,6 +9,11 @@ type EventCardProps = {
 };
 
 export function EventCard({ event }: EventCardProps) {
+  const timeLabel = new Intl.DateTimeFormat('en-GB', {
+    hour: '2-digit',
+    minute: '2-digit',
+  }).format(new Date(event.startsAt));
+
   return (
     <Card size="flush" className="rounded-md">
       <CardContent size="compact" className="flex-row items-center gap-3">
@@ -17,7 +22,7 @@ export function EventCard({ event }: EventCardProps) {
           <Text variant="cardTitle">{event.title}</Text>
           {event.detail ? <Text variant="secondary">{event.detail}</Text> : null}
         </View>
-        <Text variant="secondary">{event.time}</Text>
+        <Text variant="secondary">{timeLabel}</Text>
       </CardContent>
     </Card>
   );

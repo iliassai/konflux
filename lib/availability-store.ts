@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { CURRENT_USER_ID } from '@/lib/mock-user';
 
 export type WeeklyBusyBlock = {
   id: string;
@@ -28,9 +29,9 @@ function busy(memberId: string, dayOfWeek: number, startHour: number, endHour: n
 
 export const useAvailabilityStore = create<AvailabilityStore>(() => ({
   weeklyBusyBlocks: [
-    busy('current-user', 1, 9, 17), busy('current-user', 2, 9, 17),
-    busy('current-user', 3, 9, 17), busy('current-user', 4, 9, 17),
-    busy('current-user', 5, 9, 16), busy('current-user', 6, 10, 13),
+    busy(CURRENT_USER_ID, 1, 9, 17), busy(CURRENT_USER_ID, 2, 9, 17),
+    busy(CURRENT_USER_ID, 3, 9, 17), busy(CURRENT_USER_ID, 4, 9, 17),
+    busy(CURRENT_USER_ID, 5, 9, 16), busy(CURRENT_USER_ID, 6, 10, 13),
 
     busy('sam', 1, 9, 12), busy('sam', 2, 17, 20), busy('sam', 4, 15, 18),
     busy('sam', 5, 18, 21), busy('sam', 6, 13, 16),
@@ -38,9 +39,6 @@ export const useAvailabilityStore = create<AvailabilityStore>(() => ({
     busy('omar', 5, 19, 22), busy('omar', 6, 15, 18), busy('omar', 0, 11, 14),
     busy('hana', 1, 9, 11), busy('hana', 3, 14, 17), busy('hana', 4, 14, 17),
     busy('hana', 5, 17, 19), busy('hana', 6, 14, 17),
-    busy('ilyas', 2, 9, 12), busy('ilyas', 3, 9, 11), busy('ilyas', 4, 15, 18),
-    busy('ilyas', 5, 18, 22), busy('ilyas', 6, 12, 15),
-
     busy('yasmine', 1, 10, 14), busy('yasmine', 2, 15, 18), busy('yasmine', 4, 9, 12),
     busy('lina', 2, 9, 12), busy('lina', 4, 17, 20), busy('lina', 6, 10, 13),
     busy('mehdi', 3, 12, 16), busy('mehdi', 5, 16, 19), busy('mehdi', 0, 9, 12),

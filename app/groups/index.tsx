@@ -1,7 +1,8 @@
 import { GroupActions } from '@/components/groups/group-actions';
 import { GroupList } from '@/components/groups/group-list';
 import { ScreenHeading } from '@/components/ui/screen-heading';
-import { CURRENT_USER_ID, useGroupStore } from '@/lib/group-store';
+import { useGroupStore } from '@/lib/group-store';
+import { CURRENT_USER_ID } from '@/lib/mock-user';
 import { View } from 'react-native';
 
 export default function GroupsScreen() {

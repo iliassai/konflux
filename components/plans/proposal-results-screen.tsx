@@ -6,13 +6,14 @@ import { ScreenBackButton } from '@/components/ui/screen-back-button';
 import { Text } from '@/components/ui/text';
 import { useAvailabilityStore } from '@/lib/availability-store';
 import { useEventStore } from '@/lib/event-store';
-import { CURRENT_USER_ID, useGroupStore } from '@/lib/group-store';
+import { getGroupMemberIds, useGroupStore } from '@/lib/group-store';
+import { CURRENT_USER_ID } from '@/lib/mock-user';
 import { findAvailablePlanSlots } from '@/lib/plan-availability';
 import { usePlanStore } from '@/lib/plan-store';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Clock3 } from 'lucide-react-native';
 import { useRef, useState } from 'react';
-import { Pressable, ScrollView, View } from 'react-native';
+import { Alert, Pressable, ScrollView, View } from 'react-native';
 
 function getParam(value: string | string[] | undefined) {
   return Array.isArray(value) ? value[0] : value;
@@ -61,14 +62,7 @@ export function ProposalResultsScreen() {
   const groups = useGroupStore((state) => state.groups);
   const memberships = useGroupStore((state) => state.memberships);
   const group = groups.find((item) => item.id === groupId);
-  const memberIds = group
-    ? [...new Set([
-        ...group.memberIds,
-        ...memberships
-          .filter((membership) => membership.groupId === groupId)
-          .map((membership) => membership.userId),
-      ])]
-    : [];
+  const memberIds = group ? getGroupMemberIds(memberships, groupId) : [];
   const weeklyBusyBlocks = useAvailabilityStore((state) => state.weeklyBusyBlocks);
   const events = useEventStore((state) => state.events);
   const plans = usePlanStore((state) => state.plans);
@@ -99,12 +93,17 @@ export function ProposalResultsScreen() {
   const submitProposal = () => {
     if (!group || !title || selectedSlots.length === 0 || submissionLock.current) return;
     submissionLock.current = true;
-    createProposal({
+    const plan = createProposal({
       groupId,
       title,
       durationMinutes,
       slots: selectedSlots.map(({ availableMemberIds: _availableMemberIds, totalMembers: _totalMembers, ...slot }) => slot),
     });
+    if (!plan) {
+      submissionLock.current = false;
+      Alert.alert('Could not create proposal', 'Check the title, group membership, and selected times, then try again.');
+      return;
+    }
     router.replace('/plans');
   };
 

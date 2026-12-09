@@ -10,7 +10,8 @@ import { FloatingActionButton } from '@/components/ui/floating-action-button';
 import { MonthDateSelector } from '@/components/calendar/month-date-selector';
 import { PlanVoteModal } from '@/components/events/plan-vote-modal';
 import { CalendarItemComposer } from '@/components/calendar/calendar-item-composer';
-import { CURRENT_USER_ID, useGroupStore } from '@/lib/group-store';
+import { getGroupMemberIds, isGroupMember, useGroupStore } from '@/lib/group-store';
+import { CURRENT_USER_ID } from '@/lib/mock-user';
 import { usePlanStore } from '@/lib/plan-store';
 import Animated, {
   FadeInDown,
@@ -30,21 +31,13 @@ export default function CalendarScreen() {
   const activeVotePlan = plans.find((plan) => {
     if (plan.status !== 'voting') return false;
     const group = groups.find((item) => item.id === plan.groupId);
-    const isMember = group?.memberIds.includes(CURRENT_USER_ID) || memberships.some(
-      (membership) => membership.groupId === plan.groupId && membership.userId === CURRENT_USER_ID
-    );
-    return isMember;
+    return Boolean(group && isGroupMember(memberships, plan.groupId, CURRENT_USER_ID));
   });
   const activeVoteGroup = activeVotePlan
     ? groups.find((group) => group.id === activeVotePlan.groupId)
     : undefined;
   const activeVoteMemberIds = activeVotePlan && activeVoteGroup
-    ? [...new Set([
-        ...activeVoteGroup.memberIds,
-        ...memberships
-          .filter((membership) => membership.groupId === activeVotePlan.groupId)
-          .map((membership) => membership.userId),
-      ])]
+    ? getGroupMemberIds(memberships, activeVotePlan.groupId)
     : [];
   const activeVoteResponses = activeVotePlan
     ? responses.filter((response) => response.planId === activeVotePlan.id && activeVoteMemberIds.includes(response.memberId))

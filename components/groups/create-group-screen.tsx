@@ -38,7 +38,13 @@ export function CreateGroupScreen() {
 
     if (creationLock.current) return;
     creationLock.current = true;
-    const { group } = createGroup(trimmedName, visibility);
+    const result = createGroup(trimmedName, visibility);
+    if (!result.success) {
+      creationLock.current = false;
+      Alert.alert('Check the group name', 'Use a group name with 1 to 40 characters.');
+      return;
+    }
+    const { group } = result;
     router.replace({ pathname: '/groups/[groupId]', params: { groupId: group.id, created: '1' } });
   };
 

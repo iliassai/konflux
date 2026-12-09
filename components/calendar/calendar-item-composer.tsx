@@ -4,7 +4,7 @@ import { Text } from '@/components/ui/text';
 import { TextField } from '@/components/ui/text-field';
 import { modalBackdropVariants, modalSurfaceVariants } from '@/components/ui/modal-surfaces';
 import { ProposalChoiceChip } from '@/components/plans/proposal-choice-chip';
-import { toCalendarDateKey } from '@/lib/calendar-dates';
+import { dateAtTime, toCalendarDateKey } from '@/lib/calendar-dates';
 import { useEventStore } from '@/lib/event-store';
 import { useTodoStore, type TodoPrivacy } from '@/lib/todo-store';
 import { useThemeColors } from '@/lib/theme';
@@ -123,14 +123,19 @@ export function CalendarItemComposer({
     const cleanTitle = title.trim();
     if (!cleanTitle || !kind) return;
     if (kind === 'todo') {
-      addTodo(cleanTitle, privacy, todoDueDate ? toCalendarDateKey(todoDueDate) : undefined);
+      addTodo({
+        title: cleanTitle,
+        privacy,
+        dueDate: todoDueDate ? toCalendarDateKey(todoDueDate) : undefined,
+      });
     } else {
+      const startsAt = dateAtTime(eventDate, eventTime);
+      const endsAt = new Date(startsAt.getTime() + durationMinutes * 60_000);
       addEvent({
-        date: toCalendarDateKey(eventDate),
+        startsAt: startsAt.toISOString(),
+        endsAt: endsAt.toISOString(),
         title: cleanTitle,
         detail: detail.trim(),
-        time: eventTime,
-        durationMinutes,
       });
     }
     onClose();

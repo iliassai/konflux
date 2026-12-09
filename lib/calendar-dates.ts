@@ -5,6 +5,12 @@ export function toCalendarDateKey(date: Date) {
   return `${year}-${month}-${day}`;
 }
 
+export function dateAtTime(date: Date, time: string) {
+  const [hour, minute] = time.split(':').map(Number);
+  const result = new Date(date.getFullYear(), date.getMonth(), date.getDate(), hour, minute);
+  return result;
+}
+
 export function startOfWeek(date: Date) {
   const start = new Date(date.getFullYear(), date.getMonth(), date.getDate());
   const mondayOffset = (start.getDay() + 6) % 7;

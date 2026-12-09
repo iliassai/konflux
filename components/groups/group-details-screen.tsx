@@ -6,7 +6,8 @@ import { MemberAvatarStack } from '@/components/groups/member-avatar-stack';
 import { Card } from '@/components/ui/card';
 import { ScreenBackButton } from '@/components/ui/screen-back-button';
 import { Text } from '@/components/ui/text';
-import { CURRENT_USER_ID, useGroupStore, type AvailabilityVisibility, type GroupMember } from '@/lib/group-store';
+import { getGroupMemberIds, useGroupStore, type AvailabilityVisibility, type GroupMember } from '@/lib/group-store';
+import { CURRENT_USER_ID } from '@/lib/mock-user';
 import * as Clipboard from 'expo-clipboard';
 import { useRouter } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -35,6 +36,7 @@ export function GroupDetailsScreen({
   const group = useGroupStore((state) => state.groups.find((item) => item.id === groupId));
   const invite = useGroupStore((state) => state.invites.find((item) => item.groupId === groupId));
   const members = useGroupStore((state) => state.members);
+  const memberships = useGroupStore((state) => state.memberships);
   const membership = useGroupStore((state) =>
     state.memberships.find((item) => item.groupId === groupId && item.userId === CURRENT_USER_ID)
   );
@@ -65,7 +67,8 @@ export function GroupDetailsScreen({
     await Share.share({ message: inviteLink });
   };
 
-  const groupMembers = group?.memberIds
+  const groupMemberIds = group ? getGroupMemberIds(memberships, group.id) : [];
+  const groupMembers = groupMemberIds
     .map((id) => members.find((member) => member.id === id))
     .filter((member): member is GroupMember => member !== undefined) ?? [];
 
@@ -89,8 +92,8 @@ export function GroupDetailsScreen({
           <View className="gap-3">
             <Text variant="screenTitle">{group.name}</Text>
             <View className="flex-row items-center gap-3">
-              <MemberAvatarStack members={groupMembers} totalMembers={group.memberIds.length} maxVisible={4} />
-              <Text variant="secondary">{group.memberIds.length} members</Text>
+              <MemberAvatarStack members={groupMembers} totalMembers={groupMemberIds.length} maxVisible={4} />
+              <Text variant="secondary">{groupMemberIds.length} members</Text>
             </View>
             {inviteLink ? (
               <GroupInviteLink link={inviteLink} onCopy={copyInviteLink} onShare={shareInviteLink} />

@@ -30,14 +30,6 @@ function localDateWithMinutes(date: Date, minutes: number) {
   return result;
 }
 
-function eventInterval(event: CalendarEvent) {
-  const [year, month, day] = event.date.split('-').map(Number);
-  const [hour, minute] = event.time.split(':').map(Number);
-  const startsAt = new Date(year, month - 1, day, hour, minute);
-  const endsAt = new Date(startsAt.getTime() + event.durationMinutes * 60_000);
-  return { startsAt, endsAt };
-}
-
 export function findAvailablePlanSlots({
   groupId,
   memberIds,
@@ -81,9 +73,10 @@ export function findAvailablePlanSlots({
         if (hasWeeklyConflict) return false;
 
         const hasEventConflict = events.some((event) => {
-          if (event.date !== dayKey || (memberId !== 'current-user')) return false;
-          const interval = eventInterval(event);
-          return startsAt < interval.endsAt && endsAt > interval.startsAt;
+          if (toCalendarDateKey(new Date(event.startsAt)) !== dayKey || event.ownerId !== memberId) return false;
+          const eventStart = new Date(event.startsAt);
+          const eventEnd = new Date(event.endsAt);
+          return startsAt < eventEnd && endsAt > eventStart;
         });
         if (hasEventConflict) return false;
 

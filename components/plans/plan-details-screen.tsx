@@ -3,7 +3,8 @@ import { Card } from '@/components/ui/card';
 import { Icon } from '@/components/ui/icon';
 import { ScreenBackButton } from '@/components/ui/screen-back-button';
 import { Text } from '@/components/ui/text';
-import { CURRENT_USER_ID, useGroupStore } from '@/lib/group-store';
+import { getGroupMemberIds, useGroupStore } from '@/lib/group-store';
+import { CURRENT_USER_ID } from '@/lib/mock-user';
 import { usePlanStore } from '@/lib/plan-store';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Check, Clock3 } from 'lucide-react-native';
@@ -41,12 +42,7 @@ export function PlanDetailsScreen() {
   const memberships = useGroupStore((state) => state.memberships);
   const members = useGroupStore((state) => state.members);
   const group = plan ? groups.find((item) => item.id === plan.groupId) : undefined;
-  const memberIds = group
-    ? [...new Set([
-        ...group.memberIds,
-        ...memberships.filter((membership) => membership.groupId === group.id).map((membership) => membership.userId),
-      ])]
-    : [];
+  const memberIds = group ? getGroupMemberIds(memberships, group.id) : [];
   const groupResponses = plan
     ? responses.filter((response) => response.planId === plan.id && memberIds.includes(response.memberId))
     : [];

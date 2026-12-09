@@ -1,11 +1,12 @@
 import { create } from 'zustand';
+import { createMockId } from '@/lib/mock-id';
+import { CURRENT_USER_ID } from '@/lib/mock-user';
 
 export type AvailabilityVisibility = 'hidden' | 'busy_only' | 'titles' | 'full';
 
 export type Group = {
   id: string;
   name: string;
-  memberIds: string[];
 };
 
 export type GroupMember = {
@@ -27,45 +28,19 @@ export type GroupInvite = {
   createdAt: string;
 };
 
-export type GroupCreationResult = {
-  group: Group;
-  invite: GroupInvite;
-};
+export type GroupCreationResult =
+  | { success: true; group: Group; invite: GroupInvite }
+  | { success: false; reason: 'invalid_name' };
 
 export type JoinGroupResult =
   | { success: true; group: Group }
   | { success: false; reason: 'invalid_invite' | 'already_member' };
-
-export type GroupPlan = {
-  id: string;
-  groupId: string;
-  title: string;
-  status: 'voting' | 'confirmed' | 'cancelled';
-  startsAt: string | null;
-};
-
-export type PlanVote = {
-  planId: string;
-  userId: string;
-};
-
-export const CURRENT_USER_ID = 'current-user';
-
-function nextThursdayAtTwo() {
-  const date = new Date();
-  const daysUntilThursday = (4 - date.getDay() + 7) % 7 || 7;
-  date.setDate(date.getDate() + daysUntilThursday);
-  date.setHours(14, 0, 0, 0);
-  return date.toISOString();
-}
 
 type GroupStore = {
   groups: Group[];
   members: GroupMember[];
   memberships: GroupMembership[];
   invites: GroupInvite[];
-  plans: GroupPlan[];
-  votes: PlanVote[];
   createGroup: (name: string, visibility: AvailabilityVisibility) => GroupCreationResult;
   joinGroup: (inviteInput: string, visibility?: AvailabilityVisibility) => JoinGroupResult;
   setAvailabilityVisibility: (
@@ -89,19 +64,29 @@ function createInviteCode(existingCodes: string[]) {
   return code;
 }
 
+export function getGroupMemberIds(memberships: GroupMembership[], groupId: string) {
+  return [...new Set(memberships
+    .filter((membership) => membership.groupId === groupId)
+    .map((membership) => membership.userId))];
+}
+
+export function isGroupMember(memberships: GroupMembership[], groupId: string, userId: string) {
+  return memberships.some((membership) => membership.groupId === groupId && membership.userId === userId);
+}
+
 export const useGroupStore = create<GroupStore>((set, get) => ({
   groups: [
-    { id: 'gaming-crew', name: 'Gaming crew', memberIds: ['sam', 'omar', 'hana', 'ilyas'] },
-    { id: 'study-group', name: 'Study group', memberIds: ['yasmine', 'lina', 'mehdi', 'adam', 'nora'] },
-    { id: 'family', name: 'Family', memberIds: ['mona', 'daoud', 'nada', 'ali', 'sara'] },
-    { id: 'book-club', name: 'Book club', memberIds: ['reem', 'karim', 'salma'] },
-    { id: 'weekend-hikers', name: 'Weekend hikers', memberIds: ['nabil', 'sara-b', 'amina'] },
+    { id: 'gaming-crew', name: 'Gaming crew' },
+    { id: 'study-group', name: 'Study group' },
+    { id: 'family', name: 'Family' },
+    { id: 'book-club', name: 'Book club' },
+    { id: 'weekend-hikers', name: 'Weekend hikers' },
   ],
   members: [
     { id: 'sam', initials: 'SA', name: 'Sam' },
     { id: 'omar', initials: 'OM', name: 'Omar' },
     { id: 'hana', initials: 'HA', name: 'Hana' },
-    { id: 'ilyas', initials: 'IE', name: 'Ilyas' },
+    { id: CURRENT_USER_ID, initials: 'IE', name: 'Ilyas' },
     { id: 'yasmine', initials: 'YA', name: 'Yasmine' },
     { id: 'lina', initials: 'LI', name: 'Lina' },
     { id: 'mehdi', initials: 'ME', name: 'Mehdi' },
@@ -120,9 +105,28 @@ export const useGroupStore = create<GroupStore>((set, get) => ({
     { id: 'amina', initials: 'AM', name: 'Amina' },
   ],
   memberships: [
+    { groupId: 'gaming-crew', userId: 'sam', availabilityVisibility: 'busy_only' },
+    { groupId: 'gaming-crew', userId: 'omar', availabilityVisibility: 'busy_only' },
+    { groupId: 'gaming-crew', userId: 'hana', availabilityVisibility: 'busy_only' },
     { groupId: 'gaming-crew', userId: CURRENT_USER_ID, availabilityVisibility: 'busy_only' },
+    { groupId: 'study-group', userId: 'yasmine', availabilityVisibility: 'busy_only' },
+    { groupId: 'study-group', userId: 'lina', availabilityVisibility: 'busy_only' },
+    { groupId: 'study-group', userId: 'mehdi', availabilityVisibility: 'busy_only' },
+    { groupId: 'study-group', userId: 'adam', availabilityVisibility: 'busy_only' },
+    { groupId: 'study-group', userId: 'nora', availabilityVisibility: 'busy_only' },
     { groupId: 'study-group', userId: CURRENT_USER_ID, availabilityVisibility: 'titles' },
+    { groupId: 'family', userId: 'mona', availabilityVisibility: 'busy_only' },
+    { groupId: 'family', userId: 'daoud', availabilityVisibility: 'busy_only' },
+    { groupId: 'family', userId: 'nada', availabilityVisibility: 'busy_only' },
+    { groupId: 'family', userId: 'ali', availabilityVisibility: 'busy_only' },
+    { groupId: 'family', userId: 'sara', availabilityVisibility: 'busy_only' },
     { groupId: 'family', userId: CURRENT_USER_ID, availabilityVisibility: 'full' },
+    { groupId: 'book-club', userId: 'reem', availabilityVisibility: 'busy_only' },
+    { groupId: 'book-club', userId: 'karim', availabilityVisibility: 'busy_only' },
+    { groupId: 'book-club', userId: 'salma', availabilityVisibility: 'busy_only' },
+    { groupId: 'weekend-hikers', userId: 'nabil', availabilityVisibility: 'busy_only' },
+    { groupId: 'weekend-hikers', userId: 'sara-b', availabilityVisibility: 'busy_only' },
+    { groupId: 'weekend-hikers', userId: 'amina', availabilityVisibility: 'busy_only' },
   ],
   invites: [
     { id: 'invite-game27', groupId: 'gaming-crew', code: 'GAME27', createdAt: '2026-11-24T00:00:00.000Z' },
@@ -131,21 +135,14 @@ export const useGroupStore = create<GroupStore>((set, get) => ({
     { id: 'invite-read42', groupId: 'book-club', code: 'READ42', createdAt: '2026-11-24T00:00:00.000Z' },
     { id: 'invite-hike24', groupId: 'weekend-hikers', code: 'HIKE24', createdAt: '2026-11-24T00:00:00.000Z' },
   ],
-  plans: [
-    { id: 'gaming-plan', groupId: 'gaming-crew', title: 'Valorant night', status: 'voting', startsAt: null },
-    { id: 'study-plan', groupId: 'study-group', title: 'Study session', status: 'confirmed', startsAt: nextThursdayAtTwo() },
-  ],
-  votes: [],
   createGroup: (name, visibility) => {
-    const code = createInviteCode(get().invites.map((invite) => invite.code));
+    const cleanName = name.trim();
+    if (!cleanName || cleanName.length > 40) return { success: false, reason: 'invalid_name' };
 
-    const group: Group = {
-      id: `group-${Date.now()}-${code.toLowerCase()}`,
-      name: name.trim(),
-      memberIds: [CURRENT_USER_ID],
-    };
+    const code = createInviteCode(get().invites.map((invite) => invite.code));
+    const group: Group = { id: createMockId('group'), name: cleanName };
     const invite: GroupInvite = {
-      id: `invite-${code.toLowerCase()}`,
+      id: createMockId('invite'),
       groupId: group.id,
       code,
       createdAt: new Date().toISOString(),
@@ -153,9 +150,6 @@ export const useGroupStore = create<GroupStore>((set, get) => ({
 
     set((state) => ({
       groups: [...state.groups, group],
-      members: state.members.some((member) => member.id === CURRENT_USER_ID)
-        ? state.members
-        : [...state.members, { id: CURRENT_USER_ID, initials: 'IE', name: 'You' }],
       memberships: [
         ...state.memberships,
         { groupId: group.id, userId: CURRENT_USER_ID, availabilityVisibility: visibility },
@@ -163,7 +157,7 @@ export const useGroupStore = create<GroupStore>((set, get) => ({
       invites: [...state.invites, invite],
     }));
 
-    return { group, invite };
+    return { success: true, group, invite };
   },
   joinGroup: (inviteInput, visibility = 'busy_only') => {
     const match = inviteInput.trim().match(/(?:\/g\/)?([A-Za-z0-9]{6})\/?$/);
@@ -172,26 +166,18 @@ export const useGroupStore = create<GroupStore>((set, get) => ({
     const group = invite ? get().groups.find((item) => item.id === invite.groupId) : undefined;
 
     if (!invite || !group) return { success: false, reason: 'invalid_invite' };
-    if (get().memberships.some((item) => item.groupId === group.id && item.userId === CURRENT_USER_ID)) {
+    if (isGroupMember(get().memberships, group.id, CURRENT_USER_ID)) {
       return { success: false, reason: 'already_member' };
     }
 
     set((state) => ({
-      groups: state.groups.map((item) =>
-        item.id === group.id && !item.memberIds.includes(CURRENT_USER_ID)
-          ? { ...item, memberIds: [...item.memberIds, CURRENT_USER_ID] }
-          : item
-      ),
-      members: state.members.some((member) => member.id === CURRENT_USER_ID)
-        ? state.members
-        : [...state.members, { id: CURRENT_USER_ID, initials: 'IE', name: 'You' }],
       memberships: [
         ...state.memberships,
         { groupId: group.id, userId: CURRENT_USER_ID, availabilityVisibility: visibility },
       ],
     }));
 
-    return { success: true, group: get().groups.find((item) => item.id === group.id)! };
+    return { success: true, group };
   },
   setAvailabilityVisibility: (groupId, userId, availabilityVisibility) =>
     set((state) => ({

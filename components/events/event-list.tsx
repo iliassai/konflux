@@ -1,12 +1,13 @@
 import { EventCard } from '@/components/events/event-card';
-import { useEventStore } from '@/lib/event-store';
+import { getEventDateKey, useEventStore } from '@/lib/event-store';
 import { toCalendarDateKey } from '@/lib/calendar-dates';
 import { Text } from '@/components/ui/text';
 import { View } from 'react-native';
 
 export function EventList({ date }: { date: Date }) {
   const events = useEventStore((state) => state.events);
-  const dayEvents = events.filter((event) => event.date === toCalendarDateKey(date));
+  const dateKey = toCalendarDateKey(date);
+  const dayEvents = events.filter((event) => getEventDateKey(event) === dateKey);
 
   return (
     <View className="w-full gap-3">

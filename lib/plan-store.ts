@@ -1,5 +1,7 @@
 import { create } from 'zustand';
-import { CURRENT_USER_ID, useGroupStore } from '@/lib/group-store';
+import { useGroupStore, isGroupMember } from '@/lib/group-store';
+import { CURRENT_USER_ID } from '@/lib/mock-user';
+import { createMockId } from '@/lib/mock-id';
 import { useEventStore } from '@/lib/event-store';
 
 export type PlanStatus = 'draft' | 'voting' | 'confirmed' | 'cancelled';
@@ -41,15 +43,17 @@ function nextWeekdaySlot(dayOfWeek: number, hour: number, durationMinutes: numbe
   };
 }
 
+type CreateProposalInput = {
+  groupId: string;
+  title: string;
+  durationMinutes: number;
+  slots: PlanSlot[];
+};
+
 type PlanStore = {
   plans: Plan[];
   responses: PlanResponse[];
-  createProposal: (input: {
-    groupId: string;
-    title: string;
-    durationMinutes: number;
-    slots: PlanSlot[];
-  }) => Plan;
+  createProposal: (input: CreateProposalInput) => Plan | null;
   submitVote: (planId: string, memberId: string, availableSlotIds: string[]) => void;
   confirmPlan: (planId: string, slotId: string, memberId: string) => boolean;
 };
@@ -60,16 +64,7 @@ const valorantSlots = [
 ];
 const confirmedSlot = nextWeekdaySlot(0, 12, 90);
 
-function isGroupMember(groupId: string, memberId: string) {
-  const { groups, memberships } = useGroupStore.getState();
-  const group = groups.find((item) => item.id === groupId);
-  return Boolean(
-    group?.memberIds.includes(memberId) ||
-    memberships.some((membership) => membership.groupId === groupId && membership.userId === memberId)
-  );
-}
-
-export const usePlanStore = create<PlanStore>((set) => ({
+export const usePlanStore = create<PlanStore>((set, get) => ({
   plans: [
     {
       id: 'valorant-night',
@@ -104,11 +99,26 @@ export const usePlanStore = create<PlanStore>((set) => ({
     { planId: 'valorant-night', memberId: 'sam', availableSlotIds: [valorantSlots[0].id] },
   ],
   createProposal: ({ groupId, title, durationMinutes, slots }) => {
+    const cleanTitle = title.trim();
+    const groupExists = useGroupStore.getState().groups.some((group) => group.id === groupId);
+    const validDuration = Number.isInteger(durationMinutes) && durationMinutes >= 30 && durationMinutes <= 720;
+    const validSlots = slots.length > 0 && slots.every((slot) => {
+      const start = Date.parse(slot.startsAt);
+      const end = Date.parse(slot.endsAt);
+      return Boolean(slot.id) && Number.isFinite(start) && Number.isFinite(end) &&
+        start >= Date.now() && end > start && end - start === durationMinutes * 60_000;
+    });
+    const uniqueSlotIds = new Set(slots.map((slot) => slot.id));
+    const uniqueSlotTimes = new Set(slots.map((slot) => `${slot.startsAt}|${slot.endsAt}`));
+    if (!cleanTitle || cleanTitle.length > 80 || !groupExists ||
+        !isGroupMember(useGroupStore.getState().memberships, groupId, CURRENT_USER_ID) ||
+        !validDuration || !validSlots || uniqueSlotIds.size !== slots.length || uniqueSlotTimes.size !== slots.length) return null;
+
     const plan: Plan = {
-      id: `plan-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+      id: createMockId('plan'),
       groupId,
       createdBy: CURRENT_USER_ID,
-      title: title.trim(),
+      title: cleanTitle,
       durationMinutes,
       status: 'voting',
       slots,
@@ -126,8 +136,11 @@ export const usePlanStore = create<PlanStore>((set) => ({
   submitVote: (planId, memberId, availableSlotIds) =>
     set((state) => {
       const plan = state.plans.find((item) => item.id === planId);
-      if (!plan || plan.status !== 'voting' || !isGroupMember(plan.groupId, memberId)) return state;
-      const validSlotIds = availableSlotIds.filter((slotId) => plan.slots.some((slot) => slot.id === slotId));
+      if (!plan || plan.status !== 'voting' ||
+          !isGroupMember(useGroupStore.getState().memberships, plan.groupId, memberId)) return state;
+      const validSlotIds = [...new Set(availableSlotIds.filter((slotId) =>
+        plan.slots.some((slot) => slot.id === slotId)
+      ))];
       const response: PlanResponse = { planId, memberId, availableSlotIds: validSlotIds };
       const hasResponse = state.responses.some((item) => item.planId === planId && item.memberId === memberId);
 
@@ -138,26 +151,33 @@ export const usePlanStore = create<PlanStore>((set) => ({
       };
     }),
   confirmPlan: (planId, slotId, memberId) => {
-    const state = usePlanStore.getState();
+    const state = get();
     const plan = state.plans.find((item) => item.id === planId);
-    if (!plan || plan.status !== 'voting' || plan.createdBy !== memberId || !isGroupMember(plan.groupId, memberId)) return false;
+    if (!plan || plan.status !== 'voting' || plan.createdBy !== memberId ||
+        !isGroupMember(useGroupStore.getState().memberships, plan.groupId, memberId)) return false;
     const slot = plan.slots.find((item) => item.id === slotId);
-    if (!slot) return false;
-    const group = useGroupStore.getState().groups.find((item) => item.id === plan.groupId);
+    const memberships = useGroupStore.getState().memberships;
+    const voteCount = state.responses.filter((response) =>
+      response.planId === planId && response.availableSlotIds.includes(slotId) &&
+      isGroupMember(memberships, plan.groupId, response.memberId)
+    ).length;
+    if (!slot || voteCount === 0) return false;
 
-    set((current) => ({
-      plans: current.plans.map((item) => item.id === planId
-        ? { ...item, status: 'confirmed', confirmedSlotId: slotId }
-        : item),
-    }));
-    useEventStore.getState().addConfirmedPlanEvent({
+    const group = useGroupStore.getState().groups.find((item) => item.id === plan.groupId);
+    const eventAdded = useEventStore.getState().addConfirmedPlanEvent({
       planId,
       groupId: plan.groupId,
       title: plan.title,
       groupName: group?.name ?? 'Group',
       startsAt: slot.startsAt,
-      durationMinutes: plan.durationMinutes,
+      endsAt: slot.endsAt,
     });
+    if (!eventAdded) return false;
+    set((current) => ({
+      plans: current.plans.map((item) => item.id === planId
+        ? { ...item, status: 'confirmed', confirmedSlotId: slotId }
+        : item),
+    }));
     return true;
   },
 }));

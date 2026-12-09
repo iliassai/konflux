@@ -1,7 +1,7 @@
 import { PlanCard, type PlanCardData } from '@/components/plans/plan-card';
 import type { PlanListView } from '@/components/plans/plan-view-toggle';
 import { Text } from '@/components/ui/text';
-import { useGroupStore } from '@/lib/group-store';
+import { getGroupMemberIds, useGroupStore } from '@/lib/group-store';
 import { usePlanStore } from '@/lib/plan-store';
 import { useRouter } from 'expo-router';
 import { FlatList, View } from 'react-native';
@@ -31,12 +31,7 @@ export function PlanList({ view }: { view: PlanListView }) {
         plan,
         groupName: group?.name ?? 'Group',
         answeredCount,
-        memberCount: group
-          ? new Set([
-              ...group.memberIds,
-              ...memberships.filter((membership) => membership.groupId === group.id).map((membership) => membership.userId),
-            ]).size
-          : 0,
+        memberCount: group ? getGroupMemberIds(memberships, group.id).length : 0,
       };
     });
 

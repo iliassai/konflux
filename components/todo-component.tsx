@@ -3,6 +3,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { TodoCheckbox } from '@/components/todo-checkbox';
 import { Text } from '@/components/ui/text';
 import { toCalendarDateKey } from '@/lib/calendar-dates';
+import { CURRENT_USER_ID } from '@/lib/mock-user';
 import { useTodoStore } from '@/lib/todo-store';
 import { View } from 'react-native';
 
@@ -27,7 +28,8 @@ function formatDueDate(dueDate: string, done: boolean) {
 }
 
 export function TodoList() {
-  const todos = useTodoStore((state) => state.todos);
+  const allTodos = useTodoStore((state) => state.todos);
+  const todos = allTodos.filter((todo) => todo.ownerId === CURRENT_USER_ID);
   const toggleTodo = useTodoStore((state) => state.toggleTodo);
   const sortedTodos = [...todos].sort((left, right) => {
     if (left.done !== right.done) return Number(left.done) - Number(right.done);
