@@ -73,7 +73,8 @@ export function CalendarItemComposer({
   const [kind, setKind] = useState<ItemKind | null>(null);
   const [title, setTitle] = useState('');
   const [detail, setDetail] = useState('');
-  const [itemDate, setItemDate] = useState(selectedDate);
+  const [eventDate, setEventDate] = useState(selectedDate);
+  const [todoDueDate, setTodoDueDate] = useState<Date | null>(null);
   const [eventTime, setEventTime] = useState(() => initialTime(selectedDate));
   const [durationMinutes, setDurationMinutes] = useState(60);
   const [privacy, setPrivacy] = useState<TodoPrivacy>('private');
@@ -88,7 +89,8 @@ export function CalendarItemComposer({
     setKind(null);
     setTitle('');
     setDetail('');
-    setItemDate(selectedDate);
+    setEventDate(selectedDate);
+    setTodoDueDate(null);
     setEventTime(initialTime(selectedDate));
     setDurationMinutes(60);
     setPrivacy('private');
@@ -96,7 +98,10 @@ export function CalendarItemComposer({
   }, [visible, selectedDate]);
 
   const openPicker = (mode: PickerMode) => {
-    const draft = new Date(itemDate);
+    const baseDate = mode === 'date' && kind === 'todo'
+      ? todoDueDate ?? new Date()
+      : eventDate;
+    const draft = new Date(baseDate);
     if (mode === 'time') {
       const [hour, minute] = eventTime.split(':').map(Number);
       draft.setHours(hour, minute, 0, 0);
@@ -106,7 +111,10 @@ export function CalendarItemComposer({
   };
 
   const applyPickerValue = (date: Date) => {
-    if (pickerMode === 'date') setItemDate(date);
+    if (pickerMode === 'date') {
+      if (kind === 'todo') setTodoDueDate(date);
+      else setEventDate(date);
+    }
     if (pickerMode === 'time') setEventTime(formatTime(date));
     setPickerMode(null);
   };
@@ -115,10 +123,10 @@ export function CalendarItemComposer({
     const cleanTitle = title.trim();
     if (!cleanTitle || !kind) return;
     if (kind === 'todo') {
-      addTodo(cleanTitle, privacy, toCalendarDateKey(itemDate));
+      addTodo(cleanTitle, privacy, todoDueDate ? toCalendarDateKey(todoDueDate) : undefined);
     } else {
       addEvent({
-        date: toCalendarDateKey(itemDate),
+        date: toCalendarDateKey(eventDate),
         title: cleanTitle,
         detail: detail.trim(),
         time: eventTime,
@@ -152,8 +160,10 @@ export function CalendarItemComposer({
             {!kind ? (
               <View className="gap-4 px-5 pb-8 pt-5">
                 <View className="gap-1">
-                  <Text variant="dialogTitle">Add to calendar</Text>
-                  <Text variant="secondary">For {formatDate(selectedDate)}</Text>
+                  <Text variant="dialogTitle">Add event or to-do</Text>
+                  <Text variant="secondary">
+                    Events use {formatDate(selectedDate)}. To-dos go to your list.
+                  </Text>
                 </View>
                 <Pressable
                   accessibilityRole="button"
@@ -170,7 +180,7 @@ export function CalendarItemComposer({
                   className="active:opacity-80">
                   <Card size="comfortable" className="gap-1">
                     <Text variant="emphasis">To-do</Text>
-                    <Text variant="secondary">Add a task for this day.</Text>
+                    <Text variant="secondary">Add a task to your list, with an optional due date.</Text>
                   </Card>
                 </Pressable>
               </View>
@@ -204,16 +214,33 @@ export function CalendarItemComposer({
                   </View>
 
                   <View className="gap-2">
-                    <SectionLabel>DATE</SectionLabel>
-                    <Button
-                      variant="field"
-                      size="sm"
-                      accessibilityRole="button"
-                      accessibilityLabel={`Change date, ${formatDate(itemDate)}`}
-                      onPress={() => openPicker('date')}
-                      className="w-full justify-start px-4">
-                      <Text>{formatDate(itemDate)}</Text>
-                    </Button>
+                    <SectionLabel>{kind === 'event' ? 'DATE' : 'DUE DATE · OPTIONAL'}</SectionLabel>
+                    <View className="flex-row items-center gap-2">
+                      <Button
+                        variant="field"
+                        size="sm"
+                        accessibilityRole="button"
+                        accessibilityLabel={kind === 'event'
+                          ? `Change event date, ${formatDate(eventDate)}`
+                          : todoDueDate
+                            ? `Change due date, ${formatDate(todoDueDate)}`
+                            : 'Set optional due date'}
+                        onPress={() => openPicker('date')}
+                        className="flex-1 justify-start px-4">
+                        <Text>
+                          {kind === 'event'
+                            ? formatDate(eventDate)
+                            : todoDueDate
+                              ? formatDate(todoDueDate)
+                              : 'No due date'}
+                        </Text>
+                      </Button>
+                      {kind === 'todo' && todoDueDate ? (
+                        <Button variant="ghost" size="sm" onPress={() => setTodoDueDate(null)}>
+                          <Text>Clear</Text>
+                        </Button>
+                      ) : null}
+                    </View>
                   </View>
 
                   {kind === 'event' ? (

@@ -71,8 +71,8 @@ function CardDescription({
 const cardContentVariants = cva('', {
   variants: {
     size: {
-      default: 'px-6',
-      compact: 'px-4',
+      default: 'px-6 py-6',
+      compact: 'px-4 py-4',
     },
   },
   defaultVariants: {

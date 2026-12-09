@@ -13,7 +13,7 @@ type VotePromptCardProps = {
 
 export function VotePromptCard({ title, message, hasVoted, onVote, votedLabel = 'Edit vote' }: VotePromptCardProps) {
   return (
-    <Card variant="soft" size="flush" className="py-4">
+    <Card variant="soft" size="flush">
       <CardContent size="compact" className="flex-row items-center justify-between gap-3">
         <View className="flex-1 gap-0.5">
           <Text variant="cardTitle">{title}</Text>

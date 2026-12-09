@@ -174,7 +174,7 @@ export function ButtonVariantsScreen({ onBack }: { onBack: () => void }) {
         <SectionTitle>CARD CONTENT PADDING</SectionTitle>
         {(['compact', 'default'] as const).map((size) => (
           <Card key={size} size="flush">
-            <CardContent size={size} className="gap-1 py-3">
+            <CardContent size={size} className="gap-1">
               <Text variant="emphasis">{size} content</Text>
               <Text variant="secondary">CardContent padding example.</Text>
             </CardContent>

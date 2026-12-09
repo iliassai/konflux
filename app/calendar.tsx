@@ -91,7 +91,7 @@ export default function CalendarScreen() {
         </View>
         <View className="gap-3">
           <Text variant="sectionLabel">To do</Text>
-          <TodoList date={selectedDate} />
+          <TodoList />
         </View>
         </ScrollView>
         <FloatingActionButton
