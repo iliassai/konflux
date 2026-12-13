@@ -49,7 +49,10 @@ export function TodoList() {
                 onChange={() => toggleTodo(todo.id)}
               />
               <View className="min-w-0 flex-1 gap-0.5">
-                <Text variant={todo.done ? 'completedTodo' : 'todoTitle'} numberOfLines={1}>
+                <Text
+                  variant={todo.done ? 'completedTodo' : 'todoTitle'}
+                  numberOfLines={1}
+                  style={todo.done ? { textDecorationLine: 'line-through' } : undefined}>
                   {todo.title}
                 </Text>
                 {due ? (

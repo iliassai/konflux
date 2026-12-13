@@ -1,0 +1,354 @@
+# Backend Database Model Proposal
+
+**Status:** Draft for discussion  
+**Scope:** Groups, memberships, invites, calendar events, to-dos, availability, plans, votes, and confirmation
+
+This proposal translates the current Zustand mock stores into a backend data model. It is a review document, not a database migration. The app already has useful entity boundaries and relationships; the backend should preserve those while adding authentication, persistence, and server-side access rules.
+
+## Recommendation: relational database
+
+Use a relational database such as PostgreSQL for the core app data. Konflux has connected records with rules that must stay consistent:
+
+- A user joins a group through a membership.
+- A plan belongs to a group and has several candidate time slots.
+- A member responds once to a plan and may select several slots.
+- A plan can be confirmed only for one of its own slots.
+- Confirming a plan must create one scheduled calendar item, without duplicate or mismatched times.
+
+Foreign keys, unique constraints, and transactions fit these relationships. A document database could store the data, but the app would need to enforce the same relationships and consistency rules itself. JSON fields can still be useful for flexible settings; they should not replace the core tables.
+
+## Relationship overview
+
+```mermaid
+erDiagram
+    USERS {
+        uuid id PK
+        string auth_issuer
+        string auth_subject
+        string display_name
+        string avatar_url
+        string time_zone
+        timestamp created_at
+        timestamp updated_at
+    }
+    GROUPS {
+        uuid id PK
+        string name
+        uuid created_by FK
+        timestamp created_at
+        timestamp updated_at
+    }
+    GROUP_MEMBERSHIPS {
+        uuid group_id PK, FK
+        uuid user_id PK, FK
+        string role
+        string availability_visibility
+        timestamp joined_at
+    }
+    GROUP_INVITES {
+        uuid id PK
+        uuid group_id FK
+        uuid created_by FK
+        string code_hash UK
+        timestamp created_at
+        timestamp expires_at
+        timestamp revoked_at
+        int use_limit
+        int use_count
+    }
+    CALENDAR_EVENTS {
+        uuid id PK
+        uuid owner_id FK
+        string title
+        string details
+        timestamp starts_at
+        timestamp ends_at
+        boolean blocks_availability
+        timestamp created_at
+        timestamp updated_at
+    }
+    TODOS {
+        uuid id PK
+        uuid owner_id FK
+        string title
+        date due_date
+        timestamp completed_at
+        string visibility
+        timestamp created_at
+        timestamp updated_at
+    }
+    WEEKLY_BUSY_BLOCKS {
+        uuid id PK
+        uuid user_id FK
+        int weekday
+        int starts_at_minute
+        int ends_at_minute
+        timestamp created_at
+        timestamp updated_at
+    }
+    GROUP_PLANS {
+        uuid id PK
+        uuid group_id FK
+        uuid created_by FK
+        string title
+        int duration_minutes
+        date search_from
+        date search_until
+        string status
+        uuid confirmed_slot_id FK
+        timestamp created_at
+        timestamp updated_at
+    }
+    PLAN_PARTICIPANTS {
+        uuid plan_id PK, FK
+        uuid user_id PK, FK
+        timestamp added_at
+    }
+    PLAN_SLOTS {
+        uuid id PK
+        uuid plan_id FK
+        timestamp starts_at
+        timestamp ends_at
+        timestamp created_at
+    }
+    PLAN_RESPONSES {
+        uuid id PK
+        uuid plan_id FK
+        uuid user_id FK
+        timestamp responded_at
+    }
+    PLAN_RESPONSE_SLOTS {
+        uuid response_id PK, FK
+        uuid slot_id PK, FK
+    }
+
+    USERS ||--o{ GROUPS : creates
+    USERS ||--o{ GROUP_MEMBERSHIPS : joins
+    GROUPS ||--o{ GROUP_MEMBERSHIPS : has
+    GROUPS ||--o{ GROUP_INVITES : issues
+    USERS ||--o{ GROUP_INVITES : creates
+    USERS ||--o{ CALENDAR_EVENTS : owns
+    USERS ||--o{ TODOS : owns
+    USERS ||--o{ WEEKLY_BUSY_BLOCKS : defines
+    GROUPS ||--o{ GROUP_PLANS : contains
+    USERS ||--o{ GROUP_PLANS : proposes
+    GROUP_PLANS ||--o{ PLAN_PARTICIPANTS : snapshots
+    USERS ||--o{ PLAN_PARTICIPANTS : eligible_for
+    GROUP_PLANS ||--o{ PLAN_SLOTS : offers
+    PLAN_PARTICIPANTS ||--o| PLAN_RESPONSES : submits
+    PLAN_RESPONSES ||--o{ PLAN_RESPONSE_SLOTS : selects
+    PLAN_SLOTS ||--o{ PLAN_RESPONSE_SLOTS : selected_by
+    PLAN_SLOTS o|--o| GROUP_PLANS : confirmed_as
+```
+
+`GROUP_MEMBERSHIPS` and `PLAN_PARTICIPANTS` use composite primary keys. `PLAN_RESPONSES` should also have a unique constraint on `(plan_id, user_id)`. `PLAN_RESPONSE_SLOTS` is a join table with a composite key on `(response_id, slot_id)`. The confirmed-slot relationship must ensure that the selected slot belongs to that same plan; the diagram shows the reference, and the server must enforce the ownership rule.
+
+## Proposed tables
+
+IDs should be generated by PostgreSQL as UUIDv7 values. PostgreSQL 18 provides the native `uuidv7()` function, which creates time-ordered UUIDs. The current strings such as `gaming-crew` and `plan-...` are useful mock IDs, but production records should not rely on client-generated IDs. Return UUID IDs as strings in API JSON for the Expo client.
+
+### `users`
+
+The profile information shown in the app, linked to the identity provider. Keep an internal Konflux `id` separate from the provider's subject so changing identity providers does not require rewriting every foreign key.
+
+| Column | Purpose |
+| --- | --- |
+| `id` | Primary key; PostgreSQL-generated UUIDv7 |
+| `auth_issuer` | OIDC issuer URL |
+| `auth_subject` | OIDC subject; unique together with `auth_issuer` |
+| `display_name` | Name shown in groups and plans |
+| `avatar_url` | Optional profile image |
+| `time_zone` | IANA time zone, such as `Africa/Casablanca`, for recurring availability and display |
+| `created_at`, `updated_at` | Record timestamps |
+
+Initials should be derived from `display_name` in the app, rather than stored separately.
+
+### `groups`
+
+| Column | Purpose |
+| --- | --- |
+| `id` | Primary key |
+| `name` | Group name |
+| `created_by` | User who created it; references `users.id` |
+| `created_at`, `updated_at` | Record timestamps |
+
+### `group_memberships`
+
+This is the canonical source for group membership. Do not also keep a second `member_ids` array on `groups`.
+
+| Column | Purpose |
+| --- | --- |
+| `group_id` | References `groups.id` |
+| `user_id` | References `users.id` |
+| `role` | `owner` or `member` |
+| `availability_visibility` | `hidden`, `busy_only`, `titles`, or `full` |
+| `joined_at` | When membership began |
+
+Use `(group_id, user_id)` as the primary key or a unique constraint. This prevents duplicate memberships. If members can leave and later rejoin while retaining history, add `left_at` and make uniqueness apply only to active memberships.
+
+### `group_invites`
+
+| Column | Purpose |
+| --- | --- |
+| `id` | Primary key |
+| `group_id` | Group the invite joins |
+| `created_by` | User who issued the invite |
+| `code_hash` | Hash of the invite secret; do not store a reusable raw secret |
+| `created_at`, `expires_at`, `revoked_at` | Invite lifecycle |
+| `use_limit`, `use_count` | Optional controls for invite reuse |
+
+The raw invite code is shown once in the shareable link. The server validates it and creates a membership only if the user is authenticated and is not already a member.
+
+### `calendar_events`
+
+This table is for scheduled events created directly by a user, such as a lecture or appointment. A confirmed group plan should use its chosen plan slot as its schedule (see the calendar view below), rather than copying the same time into a second event row.
+
+| Column | Purpose |
+| --- | --- |
+| `id` | Primary key |
+| `owner_id` | References `users.id` |
+| `title` | Event title |
+| `details` | Optional notes, location, or description |
+| `starts_at`, `ends_at` | `TIMESTAMPTZ`; stored as instants, displayed in the user's time zone |
+| `blocks_availability` | Whether the event makes its owner unavailable |
+| `created_at`, `updated_at` | Record timestamps |
+
+Validate `ends_at > starts_at`. The current visual `accent` is presentation data and should be derived in the app, not stored as business data.
+
+### `todos`
+
+To-dos belong to a user, not to a calendar day. Their due date is optional and is a calendar date, not a timed instant.
+
+| Column | Purpose |
+| --- | --- |
+| `id` | Primary key |
+| `owner_id` | References `users.id` |
+| `title` | Task title |
+| `due_date` | Nullable SQL `DATE` |
+| `completed_at` | Nullable timestamp; null means incomplete |
+| `visibility` | Privacy setting; see the open questions below |
+| `created_at`, `updated_at` | Record timestamps |
+
+The UI can continue to display a checkbox by treating `completed_at IS NOT NULL` as completed.
+
+### `weekly_busy_blocks`
+
+Recurring availability such as school or work hours. One-off conflicts come from `calendar_events` and confirmed plan slots.
+
+| Column | Purpose |
+| --- | --- |
+| `id` | Primary key |
+| `user_id` | References `users.id` |
+| `weekday` | ISO weekday, 1–7 |
+| `starts_at_minute`, `ends_at_minute` | Local minutes after midnight; end must be after start |
+| `created_at`, `updated_at` | Record timestamps |
+
+Interpret recurring blocks using `users.time_zone`, so daylight-saving changes do not shift a user's usual local schedule unexpectedly.
+
+### `group_plans`
+
+| Column | Purpose |
+| --- | --- |
+| `id` | Primary key |
+| `group_id` | References `groups.id` |
+| `created_by` | Proposer; references `users.id` |
+| `title` | Activity name |
+| `duration_minutes` | Requested duration |
+| `search_from`, `search_until` | Date window used to find candidate slots |
+| `status` | `draft`, `voting`, `confirmed`, or `cancelled` |
+| `confirmed_slot_id` | Nullable reference to the chosen slot |
+| `created_at`, `updated_at` | Record timestamps |
+
+The confirmed slot must belong to the same plan. Enforce that in a database constraint where practical and always in the server action that confirms a plan.
+
+### `plan_slots`
+
+Each row is one candidate time the proposer sent to the group for a vote.
+
+| Column | Purpose |
+| --- | --- |
+| `id` | Primary key |
+| `plan_id` | References `group_plans.id` |
+| `starts_at`, `ends_at` | `TIMESTAMPTZ` interval |
+| `created_at` | When it was offered |
+
+Validate `ends_at > starts_at` and that the interval matches the plan duration. Avoid duplicate intervals within the same plan.
+
+### `plan_participants`
+
+Recommended snapshot of which members were eligible when voting began. This gives the vote denominator a stable meaning if the group later gains or loses members.
+
+| Column | Purpose |
+| --- | --- |
+| `plan_id` | References `group_plans.id` |
+| `user_id` | References `users.id` |
+| `added_at` | When the member became eligible |
+
+Use `(plan_id, user_id)` as the primary key. The server should also check that a participant is still an active group member before accepting a vote.
+
+### `plan_responses` and `plan_response_slots`
+
+`plan_responses` records that a member submitted a response, including a response that selects no slots. `plan_response_slots` stores the selected times. Together they represent the current Zustand response shape without storing an array of slot IDs in one column.
+
+| Table | Columns |
+| --- | --- |
+| `plan_responses` | `id`, `plan_id`, `user_id`, `responded_at`; unique `(plan_id, user_id)` |
+| `plan_response_slots` | `plan_id`, `user_id`, `slot_id`; unique `(plan_id, user_id, slot_id)` |
+
+The server must validate that the response belongs to an eligible participant and every selected slot belongs to that plan. A later submission replaces the member's previous selected slots.
+
+## Calendar representation of confirmed plans
+
+The calendar should combine two sources:
+
+1. User-created rows from `calendar_events`.
+2. Confirmed `group_plans`, joined to their `confirmed_slot_id` in `plan_slots`.
+
+A database view or backend query can present both as calendar items. This avoids maintaining two copies of a confirmed plan's date and time that could get out of sync. The app can keep a common calendar-item shape for rendering.
+
+## Availability and privacy
+
+Availability calculation should happen on the server or in a protected database function. It needs to inspect recurring busy blocks, one-off events, and confirmed group plans for eligible participants, then return candidate times and counts. It should not send private event titles, notes, or locations to the proposer.
+
+`group_memberships.availability_visibility` controls what group members may see about a person's schedule. Row-level access rules should enforce it; hiding fields in the mobile UI is not enough. The UI should receive only the detail level allowed for that member and group.
+
+The current mock availability uses weekly blocks for every seeded member and event intervals for the current user. The backend version should make this calculation use the authenticated user IDs and the same privacy rules consistently.
+
+## Important server actions
+
+- **Create group:** create the group, owner membership, and invite in one transaction.
+- **Join group:** validate an active invite and add one membership; reject duplicate membership.
+- **Create plan:** confirm the proposer is an active group member, insert the plan, snapshot eligible participants, add offered slots, and record the proposer's initial response if that remains the intended behavior.
+- **Submit vote:** upsert one response per eligible member and replace its selected slots atomically.
+- **Confirm plan:** verify the caller created the plan, it is still voting, the chosen slot belongs to it, and the slot has at least one valid response. Mark it confirmed once. The calendar then reads the confirmed slot; it does not create a duplicate event.
+
+These actions should run on the backend. Client-side Zustand checks improve the interface but cannot enforce security or prevent conflicting writes from multiple phones.
+
+## Mapping from current stores
+
+| Current mock data | Proposed backend data |
+| --- | --- |
+| `group-store.groups` | `groups` |
+| `group-store.members` | `users` profiles |
+| `group-store.memberships` | `group_memberships` |
+| `group-store.invites` | `group_invites` |
+| `event-store.events` | `calendar_events` plus confirmed plans in the calendar query/view |
+| `todo-store.todos` | `todos` |
+| `availability-store.weeklyBusyBlocks` | `weekly_busy_blocks` |
+| `plan-store.plans` | `group_plans` plus `plan_slots` and `plan_participants` |
+| `plan-store.responses` | `plan_responses` plus `plan_response_slots` |
+
+Keep Zustand as the UI state layer if useful, but have its actions call an API/repository and represent loading, success, and error states. The authenticated user's ID should come from the auth session instead of `CURRENT_USER_ID`.
+
+## Decisions to review before schema implementation
+
+1. **Hidden availability:** Does `hidden` mean the member is excluded from slot calculation, or can their private busy times still affect results while revealing nothing? The current UI wording, “Nothing at all,” needs a precise rule.
+2. **New group members:** Can someone who joins after a proposal begins vote on that proposal? This draft recommends a participant snapshot at voting start.
+3. **Proposer response:** The mock store automatically records the proposer as available for every slot they chose. Confirm that this should count as their vote and appear in response totals.
+4. **To-do visibility:** Current values (`private`, `titleOnly`, `homies`, `dogs`, `public`) mix internal names and product labels. Decide the actual audiences and labels before storing a stable enum.
+5. **Who may confirm:** This draft follows the current rule that only the plan creator can confirm a slot.
+6. **Event sharing:** Confirm whether standalone events are always private details with only busy time shared, or whether they need a per-event visibility setting in addition to each membership's visibility.
+
+## Suggested MVP scope
+
+Start with users, groups, memberships, invites, personal calendar events, to-dos, weekly busy blocks, plans, slots, participants, and votes. Add external calendar sync, recurring events, notifications, group roles beyond owner/member, and audit history after the core group-planning flow works with two authenticated test accounts.
