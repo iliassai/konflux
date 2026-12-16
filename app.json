@@ -1,7 +1,7 @@
 {
   "expo": {
     "name": "Konflux",
-    "slug": "minimal",
+    "slug": "konflux",
     "version": "1.0.1",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
@@ -47,8 +47,9 @@
         }
       },
       "eas": {
-        "projectId": "23876fdb-035a-45c3-99d4-53dd39678c64"
+        "projectId": "e9d74062-c03b-4e18-a149-36c894c78302"
       }
-    }
+    },
+    "owner": "konflux-expo"
   }
 }
