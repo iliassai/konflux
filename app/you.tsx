@@ -6,6 +6,8 @@ import { ProfileRow } from '@/components/you/profile-row';
 import { ThemeSelector, type AppTheme } from '@/components/you/theme-selector';
 import { Button } from '@/components/ui/button';
 import { Icon } from '@/components/ui/icon';
+import { ClerkSessionPanel } from '@/components/auth/clerk-session-panel';
+import { clerkPublishableKey } from '@/components/auth/clerk-provider';
 import { Text } from '@/components/ui/text';
 import { ScreenHeading } from '@/components/ui/screen-heading';
 import type { AvailabilityVisibility } from '@/lib/group-store';
@@ -29,8 +31,8 @@ export default function YouScreen() {
   }
 
   return (
-    <View className="flex-1 bg-background">
-      <View className="gap-4 px-5 pb-3 pt-10">
+    <View className="bg-background flex-1">
+      <View className="gap-4 px-5 pt-10 pb-3">
         <ScreenHeading eyebrow="Account" title="Me" />
         <ProfileRow
           initials="IE"
@@ -65,7 +67,10 @@ export default function YouScreen() {
           />
         </View>
 
-        <DefaultSharingRow value={defaultVisibility} onPress={() => setVisibilityPickerVisible(true)} />
+        <DefaultSharingRow
+          value={defaultVisibility}
+          onPress={() => setVisibilityPickerVisible(true)}
+        />
         <DefaultVisibilityPicker
           visible={visibilityPickerVisible}
           value={defaultVisibility}
@@ -81,13 +86,17 @@ export default function YouScreen() {
           <ThemeSelector value={selectedTheme} onChange={(value) => Uniwind.setTheme(value)} />
         </View>
 
-        <Button
-          variant="destructive"
-          size="xl"
-          className="w-full"
-          onPress={() => Alert.alert('Sign out', 'Sign out will be available after authentication is added.')}>
-          <Text variant="emphasis">Sign out</Text>
-        </Button>
+        {clerkPublishableKey ? (
+          <ClerkSessionPanel />
+        ) : (
+          <View className="border-border bg-surface gap-2 rounded-xl border p-4">
+            <Text variant="subheading">Backend auth test</Text>
+            <Text className="text-muted-foreground">
+              Add EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY to the app .env and restart Expo to enable Clerk
+              sign-in.
+            </Text>
+          </View>
+        )}
 
         <Button
           variant="outline"
@@ -95,7 +104,7 @@ export default function YouScreen() {
           className="w-full justify-between"
           onPress={() => setShowVariants(true)}>
           <Text variant="emphasis">Test variants</Text>
-          <Icon as={ChevronRight} className="size-5 text-muted-foreground" />
+          <Icon as={ChevronRight} className="text-muted-foreground size-5" />
         </Button>
       </ScrollView>
     </View>

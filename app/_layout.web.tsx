@@ -1,5 +1,6 @@
 import '@/global.css';
 
+import { AppAuthProvider } from '@/components/auth/clerk-provider';
 import { createNavigationTheme, useThemeColors } from '@/lib/theme';
 import { PortalHost } from '@rn-primitives/portal';
 import { Tabs } from 'expo-router';
@@ -18,43 +19,48 @@ export default function RootLayout() {
   const palette = useThemeColors();
 
   return (
-    <ThemeProvider value={createNavigationTheme(theme, palette)}>
-      <StatusBar style={theme === 'dark' ? 'light' : 'dark'} />
-      <Tabs
-        screenOptions={{
-          headerShown: false,
-          tabBarActiveTintColor: palette.primary,
-          tabBarInactiveTintColor: palette.secondary,
-          tabBarStyle: { backgroundColor: palette.background, borderTopColor: palette.border },
-        }}>
-        <Tabs.Screen
-          name="calendar"
-          options={{
-            title: 'Calendar',
-            tabBarIcon: ({ color, size }) => <CalendarDays color={color} size={size} />,
-          }}
-        />
-        <Tabs.Screen
-          name="groups"
-          options={{
-            title: 'Groups',
-            tabBarIcon: ({ color, size }) => <Users color={color} size={size} />,
-          }}
-        />
-        <Tabs.Screen
-          name="plans"
-          options={{
-            title: 'Plans',
-            tabBarIcon: ({ color, size }) => <ListTodo color={color} size={size} />,
-          }}
-        />
-        <Tabs.Screen
-          name="you"
-          options={{ title: 'You', tabBarIcon: ({ color, size }) => <UserRound color={color} size={size} /> }}
-        />
-        <Tabs.Screen name="index" options={{ href: null }} />
-      </Tabs>
-      <PortalHost />
-    </ThemeProvider>
+    <AppAuthProvider>
+      <ThemeProvider value={createNavigationTheme(theme, palette)}>
+        <StatusBar style={theme === 'dark' ? 'light' : 'dark'} />
+        <Tabs
+          screenOptions={{
+            headerShown: false,
+            tabBarActiveTintColor: palette.primary,
+            tabBarInactiveTintColor: palette.secondary,
+            tabBarStyle: { backgroundColor: palette.background, borderTopColor: palette.border },
+          }}>
+          <Tabs.Screen
+            name="calendar"
+            options={{
+              title: 'Calendar',
+              tabBarIcon: ({ color, size }) => <CalendarDays color={color} size={size} />,
+            }}
+          />
+          <Tabs.Screen
+            name="groups"
+            options={{
+              title: 'Groups',
+              tabBarIcon: ({ color, size }) => <Users color={color} size={size} />,
+            }}
+          />
+          <Tabs.Screen
+            name="plans"
+            options={{
+              title: 'Plans',
+              tabBarIcon: ({ color, size }) => <ListTodo color={color} size={size} />,
+            }}
+          />
+          <Tabs.Screen
+            name="you"
+            options={{
+              title: 'You',
+              tabBarIcon: ({ color, size }) => <UserRound color={color} size={size} />,
+            }}
+          />
+          <Tabs.Screen name="index" options={{ href: null }} />
+        </Tabs>
+        <PortalHost />
+      </ThemeProvider>
+    </AppAuthProvider>
   );
 }
