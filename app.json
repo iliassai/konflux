@@ -1,15 +1,13 @@
 {
   "expo": {
-    "name": "minimal",
-    "slug": "minimal",
-    "version": "1.0.0",
+    "name": "Konflux",
+    "slug": "konflux",
+    "version": "1.0.1",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "minimal",
     "userInterfaceStyle": "automatic",
-    "assetBundlePatterns": [
-      "**/*"
-    ],
+    "assetBundlePatterns": ["**/*"],
     "ios": {
       "supportsTablet": true
     },
@@ -17,7 +15,8 @@
       "adaptiveIcon": {
         "foregroundImage": "./assets/images/adaptive-icon.png",
         "backgroundColor": "#ffffff"
-      }
+      },
+      "package": "com.konfluxexpo.konflux"
     },
     "web": {
       "bundler": "metro",
@@ -34,10 +33,24 @@
           "backgroundColor": "#ffffff"
         }
       ],
-      "expo-status-bar"
+      "expo-status-bar",
+      "expo-secure-store",
+      "expo-web-browser",
+      "@clerk/expo"
     ],
     "experiments": {
       "typedRoutes": true
-    }
+    },
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "e9d74062-c03b-4e18-a149-36c894c78302"
+      }
+    },
+    "owner": "konflux-expo"
   }
 }

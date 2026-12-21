@@ -1,61 +1,95 @@
 import { DarkTheme, DefaultTheme, type Theme } from 'expo-router/react-navigation';
+import { useCSSVariable } from 'uniwind';
 
-// Palette values match the Nord semantic tokens in global.css.
-export const THEME = {
-  'nord-light': {
-    background: '#ECEFF4',
-    surface: '#E5E9F0',
-    foreground: '#2E3440',
-    primary: '#49688E',
-    primaryForeground: '#ECEFF4',
-    accentSoft: '#DFE4EC',
-    positive: '#556F3F',
-    negative: '#AE4750',
-    secondary: '#4C566A',
-    muted: '#5D6982',
-    neutral: '#D8DEE9',
-    border: '#C5CCD9',
-  },
-  'nord-dark': {
-    background: '#2E3440',
-    surface: '#3B4252',
-    foreground: '#ECEFF4',
-    primary: '#88C0D0',
-    primaryForeground: '#2E3440',
-    accentSoft: '#3C4956',
-    positive: '#A3BE8C',
-    negative: '#D89FA4',
-    secondary: '#D8DEE9',
-    muted: '#A6AFC0',
-    neutral: '#4C566A',
-    border: '#4C566A',
-  },
-} as const;
+const NORD_THEME_VARIABLES = [
+  '--color-background',
+  '--color-surface',
+  '--color-foreground',
+  '--color-primary',
+  '--color-primary-foreground',
+  '--color-accent-soft',
+  '--color-positive',
+  '--color-negative',
+  '--color-text-secondary',
+  '--color-text-muted',
+  '--color-neutral',
+  '--color-border',
+];
 
-// Uniwind and Expo Router use the registered runtime names `light` and `dark`.
-export const NAV_THEME: Record<'light' | 'dark', Theme> = {
-  light: {
-    ...DefaultTheme,
-    colors: {
-      ...DefaultTheme.colors,
-      background: THEME['nord-light'].background,
-      border: THEME['nord-light'].border,
-      card: THEME['nord-light'].surface,
-      notification: THEME['nord-light'].negative,
-      primary: THEME['nord-light'].primary,
-      text: THEME['nord-light'].foreground,
-    },
-  },
-  dark: {
-    ...DarkTheme,
-    colors: {
-      ...DarkTheme.colors,
-      background: THEME['nord-dark'].background,
-      border: THEME['nord-dark'].border,
-      card: THEME['nord-dark'].surface,
-      notification: THEME['nord-dark'].negative,
-      primary: THEME['nord-dark'].primary,
-      text: THEME['nord-dark'].foreground,
-    },
-  },
+export type NordThemeColors = {
+  background: string;
+  surface: string;
+  foreground: string;
+  primary: string;
+  primaryForeground: string;
+  accentSoft: string;
+  positive: string;
+  negative: string;
+  secondary: string;
+  muted: string;
+  neutral: string;
+  border: string;
 };
+
+/** Read the active Nord palette from Uniwind's CSS tokens. */
+export function useThemeColors(): NordThemeColors {
+  const [
+    background,
+    surface,
+    foreground,
+    primary,
+    primaryForeground,
+    accentSoft,
+    positive,
+    negative,
+    secondary,
+    muted,
+    neutral,
+    border,
+  ] = useCSSVariable(NORD_THEME_VARIABLES) as [
+    string,
+    string,
+    string,
+    string,
+    string,
+    string,
+    string,
+    string,
+    string,
+    string,
+    string,
+    string,
+  ];
+
+  return {
+    background,
+    surface,
+    foreground,
+    primary,
+    primaryForeground,
+    accentSoft,
+    positive,
+    negative,
+    secondary,
+    muted,
+    neutral,
+    border,
+  };
+}
+
+export function createNavigationTheme(theme: string | undefined, colors: NordThemeColors): Theme {
+  const baseTheme = theme === 'dark' ? DarkTheme : DefaultTheme;
+
+  return {
+    ...baseTheme,
+    colors: {
+      ...baseTheme.colors,
+      background: colors.background,
+      border: colors.border,
+      card: colors.surface,
+      notification: colors.negative,
+      primary: colors.primary,
+      text: colors.foreground,
+    },
+  };
+}

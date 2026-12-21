@@ -23,16 +23,23 @@ const buttonVariants = cva(
             web: 'hover:bg-destructive/90 focus-visible:ring-destructive/20 dark:focus-visible:ring-destructive/40',
           })
         ),
+        destructiveOutline: cn(
+          'border border-destructive bg-background active:bg-destructive/10',
+          Platform.select({ web: 'hover:bg-destructive/10' })
+        ),
+        destructiveGhost: 'active:bg-destructive/10',
         outline: cn(
           'border-border bg-background active:bg-accent dark:bg-input/30 dark:border-input dark:active:bg-input/50 border shadow-sm shadow-black/5',
           Platform.select({
             web: 'hover:bg-accent dark:hover:bg-input/50',
           })
         ),
+        field: cn('border border-border bg-card active:bg-accent', Platform.select({ web: 'hover:bg-accent' })),
         secondary: cn(
           'bg-secondary active:bg-secondary/80 shadow-sm shadow-black/5',
           Platform.select({ web: 'hover:bg-secondary/80' })
         ),
+        soft: cn('bg-accent-soft active:bg-accent', Platform.select({ web: 'hover:bg-accent' })),
         ghost: cn(
           'active:bg-accent dark:active:bg-accent/50',
           Platform.select({ web: 'hover:bg-accent dark:hover:bg-accent/50' })
@@ -43,6 +50,11 @@ const buttonVariants = cva(
         default: cn('h-10 px-4 py-2 sm:h-9', Platform.select({ web: 'has-[>svg]:px-3' })),
         sm: cn('h-9 gap-1.5 rounded-md px-3 sm:h-8', Platform.select({ web: 'has-[>svg]:px-2.5' })),
         lg: cn('h-11 rounded-md px-6 sm:h-10', Platform.select({ web: 'has-[>svg]:px-4' })),
+        xl: 'h-14 rounded-2xl px-6',
+        field: 'h-14 rounded-2xl px-4',
+        fieldSm: 'h-12 rounded-xl px-4',
+        back: 'min-h-8 rounded-md px-1 py-1',
+        fab: 'size-14 rounded-full p-0',
         icon: 'h-10 w-10 sm:h-9 sm:w-9',
       },
     },
@@ -62,12 +74,16 @@ const buttonTextVariants = cva(
     variants: {
       variant: {
         default: 'text-primary-foreground',
-        destructive: 'text-white',
+        destructive: 'text-primary-foreground',
+        destructiveOutline: 'text-destructive',
+        destructiveGhost: 'text-destructive',
         outline: cn(
           'group-active:text-accent-foreground',
           Platform.select({ web: 'group-hover:text-accent-foreground' })
         ),
+        field: 'text-foreground',
         secondary: 'text-secondary-foreground',
+        soft: 'text-foreground',
         ghost: 'group-active:text-accent-foreground',
         link: cn(
           'text-primary group-active:underline',
@@ -75,9 +91,14 @@ const buttonTextVariants = cva(
         ),
       },
       size: {
-        default: '',
-        sm: '',
-        lg: '',
+        default: 'text-sm font-medium',
+        sm: 'text-sm font-medium',
+        lg: 'text-base font-semibold',
+        xl: 'text-base font-semibold',
+        field: 'text-base font-medium',
+        fieldSm: 'text-base font-medium',
+        back: 'text-sm font-medium',
+        fab: '',
         icon: '',
       },
     },

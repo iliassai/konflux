@@ -1,0 +1,26 @@
+import { Button } from '@/components/ui/button';
+import { Text } from '@/components/ui/text';
+import { useRouter } from 'expo-router';
+import { View } from 'react-native';
+
+export function GroupActions() {
+  const router = useRouter();
+
+  return (
+    <View className="gap-3 px-5 pb-4 pt-2">
+      <Button
+        size="xl"
+        className="w-full"
+        onPress={() => router.push('/groups/create')}>
+        <Text variant="emphasis">+ New group</Text>
+      </Button>
+      <Button
+        variant="outline"
+        size="lg"
+        className="h-12 w-full rounded-xl"
+        onPress={() => router.push('/groups/join')}>
+        <Text>Join with invite code</Text>
+      </Button>
+    </View>
+  );
+}
