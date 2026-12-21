@@ -46,7 +46,7 @@ export class ApiError extends Error {
 export async function groupsApi<T>(
   tokenGetter: TokenGetter | null,
   path: string,
-  options: { method?: 'GET' | 'POST' | 'PATCH'; body?: unknown; signal?: AbortSignal } = {}
+  options: { method?: 'GET' | 'POST' | 'PUT' | 'PATCH'; body?: unknown; signal?: AbortSignal } = {}
 ): Promise<T> {
   if (!apiBaseUrl) throw new ApiError('Set EXPO_PUBLIC_API_URL in the app .env file.', 0);
   if (!tokenGetter) throw new ApiError('Set EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY and sign in.', 0);

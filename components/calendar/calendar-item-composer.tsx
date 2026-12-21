@@ -5,13 +5,14 @@ import { TextField } from '@/components/ui/text-field';
 import { modalBackdropVariants, modalSurfaceVariants } from '@/components/ui/modal-surfaces';
 import { ProposalChoiceChip } from '@/components/plans/proposal-choice-chip';
 import { dateAtTime, toCalendarDateKey } from '@/lib/calendar-dates';
-import { useEventStore } from '@/lib/event-store';
+import { useCreateCalendarEventMutation } from '@/lib/calendar-queries';
 import { useTodoStore, type TodoPrivacy } from '@/lib/todo-store';
 import { useThemeColors } from '@/lib/theme';
 import DateTimePicker from '@expo/ui/community/datetime-picker';
 import { useEffect, useState } from 'react';
 import {
   KeyboardAvoidingView,
+  Alert,
   Modal,
   Platform,
   Pressable,
@@ -68,8 +69,8 @@ export function CalendarItemComposer({
   onClose: () => void;
 }) {
   const { theme } = useUniwind();
-  const addEvent = useEventStore((state) => state.addEvent);
   const addTodo = useTodoStore((state) => state.addTodo);
+  const createEventMutation = useCreateCalendarEventMutation();
   const [kind, setKind] = useState<ItemKind | null>(null);
   const [title, setTitle] = useState('');
   const [detail, setDetail] = useState('');
@@ -95,12 +96,11 @@ export function CalendarItemComposer({
     setDurationMinutes(60);
     setPrivacy('private');
     setPickerMode(null);
+    createEventMutation.reset();
   }, [visible, selectedDate]);
 
   const openPicker = (mode: PickerMode) => {
-    const baseDate = mode === 'date' && kind === 'todo'
-      ? todoDueDate ?? new Date()
-      : eventDate;
+    const baseDate = mode === 'date' && kind === 'todo' ? (todoDueDate ?? new Date()) : eventDate;
     const draft = new Date(baseDate);
     if (mode === 'time') {
       const [hour, minute] = eventTime.split(':').map(Number);
@@ -119,26 +119,35 @@ export function CalendarItemComposer({
     setPickerMode(null);
   };
 
-  const save = () => {
+  const save = async () => {
     const cleanTitle = title.trim();
     if (!cleanTitle || !kind) return;
     if (kind === 'todo') {
-      addTodo({
+      const added = addTodo({
         title: cleanTitle,
         privacy,
         dueDate: todoDueDate ? toCalendarDateKey(todoDueDate) : undefined,
       });
+      if (added) onClose();
     } else {
       const startsAt = dateAtTime(eventDate, eventTime);
       const endsAt = new Date(startsAt.getTime() + durationMinutes * 60_000);
-      addEvent({
-        startsAt: startsAt.toISOString(),
-        endsAt: endsAt.toISOString(),
-        title: cleanTitle,
-        detail: detail.trim(),
-      });
+      try {
+        await createEventMutation.mutateAsync({
+          startsAt: startsAt.toISOString(),
+          endsAt: endsAt.toISOString(),
+          title: cleanTitle,
+          details: detail.trim() || null,
+          blocksAvailability: true,
+        });
+        onClose();
+      } catch (error) {
+        Alert.alert(
+          'Could not add event',
+          error instanceof Error ? error.message : 'Please try again.'
+        );
+      }
     }
-    onClose();
   };
 
   const close = () => {
@@ -160,10 +169,12 @@ export function CalendarItemComposer({
           onPress={close}
           className="flex-1"
         />
-        <Pressable onPress={(event) => event.stopPropagation()} className={modalSurfaceVariants({ variant: 'formSheet' })}>
+        <Pressable
+          onPress={(event) => event.stopPropagation()}
+          className={modalSurfaceVariants({ variant: 'formSheet' })}>
           <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
             {!kind ? (
-              <View className="gap-4 px-5 pb-8 pt-5">
+              <View className="gap-4 px-5 pt-5 pb-8">
                 <View className="gap-1">
                   <Text variant="dialogTitle">Add event or to-do</Text>
                   <Text variant="secondary">
@@ -185,13 +196,15 @@ export function CalendarItemComposer({
                   className="active:opacity-80">
                   <Card size="comfortable" className="gap-1">
                     <Text variant="emphasis">To-do</Text>
-                    <Text variant="secondary">Add a task to your list, with an optional due date.</Text>
+                    <Text variant="secondary">
+                      Add a task to your list, with an optional due date.
+                    </Text>
                   </Card>
                 </Pressable>
               </View>
             ) : (
               <>
-                <View className="flex-row items-center justify-between px-5 pb-3 pt-5">
+                <View className="flex-row items-center justify-between px-5 pt-5 pb-3">
                   <Button variant="link" size="sm" onPress={() => setKind(null)}>
                     <Text>Back</Text>
                   </Button>
@@ -211,7 +224,9 @@ export function CalendarItemComposer({
                       accessibilityLabel={kind === 'event' ? 'Event name' : 'To-do title'}
                       value={title}
                       onChangeText={setTitle}
-                      placeholder={kind === 'event' ? 'What are you planning?' : 'What do you need to do?'}
+                      placeholder={
+                        kind === 'event' ? 'What are you planning?' : 'What do you need to do?'
+                      }
                       maxLength={80}
                       returnKeyType="done"
                       size="md"
@@ -225,11 +240,13 @@ export function CalendarItemComposer({
                         variant="field"
                         size="sm"
                         accessibilityRole="button"
-                        accessibilityLabel={kind === 'event'
-                          ? `Change event date, ${formatDate(eventDate)}`
-                          : todoDueDate
-                            ? `Change due date, ${formatDate(todoDueDate)}`
-                            : 'Set optional due date'}
+                        accessibilityLabel={
+                          kind === 'event'
+                            ? `Change event date, ${formatDate(eventDate)}`
+                            : todoDueDate
+                              ? `Change due date, ${formatDate(todoDueDate)}`
+                              : 'Set optional due date'
+                        }
                         onPress={() => openPicker('date')}
                         className="flex-1 justify-start px-4">
                         <Text>
@@ -307,9 +324,17 @@ export function CalendarItemComposer({
                   )}
                 </ScrollView>
 
-                <View className="px-5 pb-6 pt-2">
-                  <Button size="xl" className="w-full" disabled={!title.trim()} onPress={save}>
-                    <Text variant="emphasis">Add {kind === 'todo' ? 'to-do' : 'event'}</Text>
+                <View className="px-5 pt-2 pb-6">
+                  <Button
+                    size="xl"
+                    className="w-full"
+                    disabled={!title.trim() || (kind === 'event' && createEventMutation.isPending)}
+                    onPress={() => void save()}>
+                    <Text variant="emphasis">
+                      {kind === 'event' && createEventMutation.isPending
+                        ? 'Saving event…'
+                        : `Add ${kind === 'todo' ? 'to-do' : 'event'}`}
+                    </Text>
                   </Button>
                 </View>
               </>
@@ -325,7 +350,7 @@ export function CalendarItemComposer({
           presentation="dialog"
           accentColor={pickerAccentColor}
           themeVariant={pickerThemeVariant}
-          onValueChange={(_, date) => date ? applyPickerValue(date) : setPickerMode(null)}
+          onValueChange={(_, date) => (date ? applyPickerValue(date) : setPickerMode(null))}
           onDismiss={() => setPickerMode(null)}
         />
       ) : null}
@@ -349,7 +374,9 @@ export function CalendarItemComposer({
                 <Button variant="destructiveGhost" size="sm" onPress={() => setPickerMode(null)}>
                   <Text>Cancel</Text>
                 </Button>
-                <Text variant="emphasis">{pickerMode === 'date' ? 'Choose date' : 'Choose time'}</Text>
+                <Text variant="emphasis">
+                  {pickerMode === 'date' ? 'Choose date' : 'Choose time'}
+                </Text>
                 <Button variant="link" size="sm" onPress={() => applyPickerValue(pickerDraft)}>
                   <Text>Done</Text>
                 </Button>

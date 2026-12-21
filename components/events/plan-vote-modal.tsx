@@ -4,11 +4,11 @@ import { Icon } from '@/components/ui/icon';
 import { SelectionIndicator } from '@/components/ui/selection-indicator';
 import { modalBackdropVariants, modalSurfaceVariants } from '@/components/ui/modal-surfaces';
 import { Text } from '@/components/ui/text';
-import { CURRENT_USER_ID } from '@/lib/mock-user';
-import { usePlanStore, type Plan } from '@/lib/plan-store';
+import { useReplacePlanResponseMutation } from '@/lib/plan-queries';
+import type { PlanDetail } from '@/lib/plans-api';
 import { X } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
-import { Modal, Pressable, ScrollView, View } from 'react-native';
+import { Alert, Modal, Pressable, ScrollView, View } from 'react-native';
 
 function formatDate(value: string) {
   return new Intl.DateTimeFormat('en-GB', {
@@ -19,7 +19,9 @@ function formatDate(value: string) {
 }
 
 function formatTime(value: string) {
-  return new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit' }).format(new Date(value));
+  return new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit' }).format(
+    new Date(value)
+  );
 }
 
 export function PlanVoteModal({
@@ -28,46 +30,64 @@ export function PlanVoteModal({
   visible,
   onClose,
 }: {
-  plan: Plan | null;
+  plan: PlanDetail | null;
   groupName: string;
   visible: boolean;
   onClose: () => void;
 }) {
   const [selectedSlotIds, setSelectedSlotIds] = useState<string[]>([]);
-  const submitVote = usePlanStore((state) => state.submitVote);
-  const existingResponse = usePlanStore((state) =>
-    plan ? state.responses.find((response) => response.planId === plan.id && response.memberId === CURRENT_USER_ID) : undefined
-  );
+  const responseMutation = useReplacePlanResponseMutation(plan?.id ?? '');
 
   useEffect(() => {
-    setSelectedSlotIds(existingResponse?.availableSlotIds ?? []);
-  }, [existingResponse, plan?.id, visible]);
+    setSelectedSlotIds(plan?.currentUserAvailableSlotIds ?? []);
+  }, [plan?.id, plan?.currentUserAvailableSlotIds, visible]);
 
   const toggleSlot = (slotId: string) => {
-    setSelectedSlotIds((current) => current.includes(slotId)
-      ? current.filter((id) => id !== slotId)
-      : [...current, slotId]);
+    setSelectedSlotIds((current) =>
+      current.includes(slotId) ? current.filter((id) => id !== slotId) : [...current, slotId]
+    );
   };
 
-  const handleSubmit = () => {
-    if (!plan || selectedSlotIds.length === 0) return;
-    submitVote(plan.id, CURRENT_USER_ID, selectedSlotIds);
-    onClose();
+  const handleSubmit = async () => {
+    if (
+      !plan ||
+      !plan.currentUserIsParticipant ||
+      plan.status !== 'voting' ||
+      responseMutation.isPending
+    )
+      return;
+    try {
+      await responseMutation.mutateAsync(selectedSlotIds);
+      onClose();
+    } catch (error) {
+      Alert.alert(
+        'Could not save your vote',
+        error instanceof Error ? error.message : 'Please try again.'
+      );
+    }
   };
 
   return (
-    <Modal transparent animationType="fade" visible={visible && plan !== null} onRequestClose={onClose}>
+    <Modal
+      transparent
+      animationType="fade"
+      visible={visible && plan !== null}
+      onRequestClose={onClose}>
       <Pressable
         accessibilityRole="button"
         accessibilityLabel="Close vote"
         onPress={onClose}
         className={modalBackdropVariants({ alignment: 'bottom', strength: 'default' })}>
-        <Pressable onPress={(event) => event.stopPropagation()} className={modalSurfaceVariants({ variant: 'largeSheet' })}>
+        <Pressable
+          onPress={(event) => event.stopPropagation()}
+          className={modalSurfaceVariants({ variant: 'largeSheet' })}>
           <View className="mb-4 flex-row items-start justify-between gap-3">
             <View className="flex-1 gap-1">
               <Text variant="secondary">{groupName} · Vote</Text>
               <Text variant="dialogTitle">{plan?.title ?? 'Plan vote'}</Text>
-              <Text variant="secondary">Select every time that works for you.</Text>
+              <Text variant="secondary">
+                Select every time that works for you. You can submit no times if none fit.
+              </Text>
             </View>
             <Button
               variant="ghost"
@@ -75,7 +95,7 @@ export function PlanVoteModal({
               accessibilityLabel="Close vote"
               onPress={onClose}
               className="rounded-full">
-              <Icon as={X} className="size-5 text-muted-foreground" />
+              <Icon as={X} className="text-muted-foreground size-5" />
             </Button>
           </View>
 
@@ -107,10 +127,29 @@ export function PlanVoteModal({
 
           <View className="gap-2 pt-2">
             <Text variant="caption" className="text-center">
-              {selectedSlotIds.length ? `${selectedSlotIds.length} ${selectedSlotIds.length === 1 ? 'time' : 'times'} selected` : 'Select at least one time'}
+              {selectedSlotIds.length
+                ? `${selectedSlotIds.length} ${selectedSlotIds.length === 1 ? 'time' : 'times'} selected`
+                : 'No offered times work for me'}
             </Text>
-            <Button size="xl" className="w-full" disabled={!selectedSlotIds.length} onPress={handleSubmit}>
-              <Text variant="emphasis">Submit vote</Text>
+            {responseMutation.isError ? (
+              <Text variant="caption" className="text-destructive">
+                {responseMutation.error instanceof Error
+                  ? responseMutation.error.message
+                  : 'Could not save your vote.'}
+              </Text>
+            ) : null}
+            <Button
+              size="xl"
+              className="w-full"
+              disabled={responseMutation.isPending}
+              onPress={() => void handleSubmit()}>
+              <Text variant="emphasis">
+                {responseMutation.isPending
+                  ? 'Saving…'
+                  : selectedSlotIds.length
+                    ? 'Submit vote'
+                    : 'Submit no suitable time'}
+              </Text>
             </Button>
           </View>
         </Pressable>

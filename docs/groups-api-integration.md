@@ -1,6 +1,6 @@
 # Groups API integration (development)
 
-The Groups tab now reads and writes group data through the Spring Boot API. Each request asks Clerk for a current session token and sends it as a bearer token. TanStack Query owns the remote group cache and invalidates it after create, join, and visibility changes; Zustand remains in place for still-mocked app features. The group screens show API loading and failure states; the existing calendar and plan screens continue using their mock stores until their own API wiring milestone.
+The Groups tab reads and writes group data through the Spring Boot API. Plan proposal, candidate search, voting, results, and confirmation also use the API. Calendar events and confirmed plan items read from the API, and new calendar events are written there. Each request asks Clerk for a current session token and sends it as a bearer token. TanStack Query owns the remote cache and invalidates it after mutations. To-dos and recurring availability still use local/mock state until their client integration work.
 
 ## Configure the mobile API address
 
@@ -33,3 +33,5 @@ Invite codes are bearer secrets. The app holds a newly created code only for the
 6. Check the group as both users and change each user's visibility.
 
 The development computer must expose the backend port to the device; `localhost` on a phone points back to the phone itself.
+
+For the proposal and voting flow, follow [`plan-api-integration.md`](plan-api-integration.md). Candidate availability currently reflects data stored in the backend; mobile weekly availability and personal-event synchronization are still pending.
