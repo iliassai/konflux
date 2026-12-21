@@ -1,6 +1,6 @@
 import { SelectionChip } from '@/components/ui/selection-chip';
 import { Text } from '@/components/ui/text';
-import type { AvailabilityVisibility } from '@/lib/group-store';
+import type { AvailabilityVisibility } from '@/lib/groups-api';
 import { View } from 'react-native';
 import { GROUP_VISIBILITY_OPTIONS } from './group-visibility-option';
 
@@ -26,8 +26,7 @@ export function GroupVisibilitySelector({
             selected={selected}
             accessibilityRole="radio"
             disabled={disabled}
-            onPress={() => onChange(option.value)}
-          >
+            onPress={() => onChange(option.value)}>
             <Text>{option.title}</Text>
           </SelectionChip>
         );

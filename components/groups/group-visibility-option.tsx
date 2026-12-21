@@ -1,7 +1,7 @@
 import { Card } from '@/components/ui/card';
 import { SelectionIndicator } from '@/components/ui/selection-indicator';
 import { Text } from '@/components/ui/text';
-import type { AvailabilityVisibility } from '@/lib/group-store';
+import type { AvailabilityVisibility } from '@/lib/groups-api';
 import { Pressable, View } from 'react-native';
 
 export type VisibilityOption = {

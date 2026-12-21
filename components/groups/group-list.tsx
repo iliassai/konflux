@@ -1,22 +1,12 @@
-import { GroupCard, type GroupCardData } from '@/components/groups/group-card';
+import { GroupCard } from '@/components/groups/group-card';
+import { clerkPublishableKey } from '@/components/auth/clerk-provider';
+import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
-import {
-  getGroupMemberIds,
-  useGroupStore,
-  type GroupMember,
-} from '@/lib/group-store';
-import { CURRENT_USER_ID } from '@/lib/mock-user';
-import { usePlanStore } from '@/lib/plan-store';
-import { FlatList, View } from 'react-native';
+import { useApiAuth } from '@/lib/api-auth-context';
+import { useGroupsQuery } from '@/lib/group-queries';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useCallback, useRef, useState } from 'react';
-
-function formatNextPlan(startsAt: string) {
-  const date = new Date(startsAt);
-  const weekday = new Intl.DateTimeFormat('en-US', { weekday: 'short' }).format(date);
-  const time = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit' }).format(date);
-  return `Next: ${weekday} ${time}`;
-}
+import { ActivityIndicator, FlatList, View } from 'react-native';
 
 function GroupSeparator() {
   return <View className="h-3" />;
@@ -24,72 +14,79 @@ function GroupSeparator() {
 
 export function GroupList() {
   const router = useRouter();
-  const navigationLock = useRef(false);
+  const auth = useApiAuth();
   const [isOpeningGroup, setIsOpeningGroup] = useState(false);
+  const navigationLock = useRef(false);
+  const hasFocusedOnce = useRef(false);
+  const groupsQuery = useGroupsQuery();
+  const groups = groupsQuery.data;
 
   useFocusEffect(
     useCallback(() => {
       navigationLock.current = false;
       setIsOpeningGroup(false);
-    }, [])
+      if (hasFocusedOnce.current) void groupsQuery.refetch();
+      hasFocusedOnce.current = true;
+    }, [groupsQuery.refetch])
   );
 
-  const groups = useGroupStore((state) => state.groups);
-  const members = useGroupStore((state) => state.members);
-  const memberships = useGroupStore((state) => state.memberships);
-  const plans = usePlanStore((state) => state.plans);
-  const responses = usePlanStore((state) => state.responses);
-  const joinedGroupIds = new Set(
-    memberships.filter((item) => item.userId === CURRENT_USER_ID).map((item) => item.groupId)
-  );
-
-  const memberById = new Map(members.map((member) => [member.id, member]));
-
-  const cardData: GroupCardData[] = groups.filter((group) => joinedGroupIds.has(group.id)).map((group) => {
-    const groupPlans = plans.filter((plan) => plan.groupId === group.id);
-    const pendingVoteCount = groupPlans.filter((plan) =>
-      plan.status === 'voting' &&
-      !responses.some((response) => response.planId === plan.id && response.memberId === CURRENT_USER_ID)
-    ).length;
-    const nextPlan = groupPlans
-      .filter((plan) => plan.status === 'confirmed')
-      .flatMap((plan) => {
-        const slot = plan.slots.find((item) => item.id === plan.confirmedSlotId);
-        return slot ? [{ startsAt: slot.startsAt }] : [];
-      })
-      .filter((plan) => new Date(plan.startsAt) >= new Date())
-      .sort((a, b) => a.startsAt.localeCompare(b.startsAt))[0];
-    const membership = memberships.find((item) =>
-      item.groupId === group.id && item.userId === CURRENT_USER_ID
+  if (!clerkPublishableKey) {
+    return (
+      <View className="flex-1 items-center justify-center gap-2 px-6">
+        <Text variant="cardTitle">Sign-in is not configured</Text>
+        <Text variant="secondary" className="text-center">
+          Add the Clerk publishable key to the app environment to load groups from the API.
+        </Text>
+      </View>
     );
-    const memberIds = getGroupMemberIds(memberships, group.id);
-    const groupMembers = memberIds
-      .map((id) => memberById.get(id))
-      .filter((member): member is GroupMember => member !== undefined);
+  }
 
-    return {
-      group,
-      members: groupMembers,
-      totalMembers: memberIds.length,
-      visibility: membership?.availabilityVisibility ?? 'busy_only',
-      pendingVoteCount,
-      nextPlanLabel: nextPlan?.startsAt ? formatNextPlan(nextPlan.startsAt) : null,
-    };
-  });
+  if (!auth?.isLoaded || (groupsQuery.isLoading && !groups)) {
+    return (
+      <View className="flex-1 items-center justify-center">
+        <ActivityIndicator />
+      </View>
+    );
+  }
+
+  if (!auth.userId) {
+    return (
+      <View className="flex-1 items-center justify-center gap-2 px-6">
+        <Text variant="cardTitle">Sign in to view groups</Text>
+        <Text variant="secondary" className="text-center">
+          Sign in from the You tab, then return here.
+        </Text>
+      </View>
+    );
+  }
+
+  if (groupsQuery.error && !groups) {
+    return (
+      <View className="flex-1 items-center justify-center gap-3 px-6">
+        <Text variant="cardTitle">Could not load groups</Text>
+        <Text variant="secondary" className="text-center">
+          {groupsQuery.error.message}
+        </Text>
+        <Button variant="outline" size="sm" onPress={() => void groupsQuery.refetch()}>
+          <Text variant="emphasis">Try again</Text>
+        </Button>
+      </View>
+    );
+  }
 
   return (
     <FlatList
-      data={cardData}
-      keyExtractor={(item) => item.group.id}
+      data={groups ?? []}
+      keyExtractor={(item) => item.id}
       renderItem={({ item }) => (
         <GroupCard
-          data={item}
+          group={item}
           disabled={isOpeningGroup}
           onPress={() => {
             if (navigationLock.current) return;
             navigationLock.current = true;
             setIsOpeningGroup(true);
-            router.push({ pathname: '/groups/[groupId]', params: { groupId: item.group.id } });
+            router.push({ pathname: '/groups/[groupId]', params: { groupId: item.id } });
           }}
         />
       )}

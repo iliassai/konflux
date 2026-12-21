@@ -1,67 +1,59 @@
+import { clerkPublishableKey } from '@/components/auth/clerk-provider';
 import { Button } from '@/components/ui/button';
-import { Card } from '@/components/ui/card';
-import { Icon } from '@/components/ui/icon';
 import { ScreenBackButton } from '@/components/ui/screen-back-button';
 import { TextField } from '@/components/ui/text-field';
 import { Text } from '@/components/ui/text';
-import { useGroupStore } from '@/lib/group-store';
-import { CURRENT_USER_ID } from '@/lib/mock-user';
-import * as Clipboard from 'expo-clipboard';
+import { useApiAuth } from '@/lib/api-auth-context';
+import { useJoinGroupMutation } from '@/lib/group-queries';
+import { ApiError, inviteCodeFromInput } from '@/lib/groups-api';
 import { useRouter } from 'expo-router';
-import { Copy } from 'lucide-react-native';
 import { useRef, useState } from 'react';
-import { Alert, KeyboardAvoidingView, Platform, Pressable, ScrollView, View } from 'react-native';
-
-const INVITE_BASE_URL = 'https://konflux.app/g/';
+import { Alert, KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native';
 
 export default function JoinGroupScreen() {
   const router = useRouter();
+  const auth = useApiAuth();
+  const joinGroupMutation = useJoinGroupMutation();
   const [inviteInput, setInviteInput] = useState('');
-  const joinGroup = useGroupStore((state) => state.joinGroup);
-  const groups = useGroupStore((state) => state.groups);
-  const invites = useGroupStore((state) => state.invites);
-  const memberships = useGroupStore((state) => state.memberships);
   const joiningLock = useRef(false);
-  const examples = invites
-    .filter((invite) => !memberships.some(
-      (membership) => membership.groupId === invite.groupId && membership.userId === CURRENT_USER_ID
-    ))
-    .map((invite) => ({ invite, group: groups.find((group) => group.id === invite.groupId) }))
-    .filter((item): item is { invite: typeof invites[number]; group: NonNullable<typeof groups[number]> } =>
-      item.group !== undefined
-    );
 
   const goBack = () => {
     if (router.canGoBack()) router.back();
     else router.replace('/groups');
   };
 
-  const handleJoin = () => {
+  const handleJoin = async () => {
     if (joiningLock.current) return;
+    const inviteCode = inviteCodeFromInput(inviteInput);
+    if (!inviteCode) return;
     joiningLock.current = true;
-    const result = joinGroup(inviteInput);
-    joiningLock.current = false;
-
-    if (!result.success) {
+    try {
+      const membership = await joinGroupMutation.mutateAsync({
+        inviteCode,
+        visibility: 'busy_only',
+      });
+      router.replace({
+        pathname: '/groups/[groupId]',
+        params: { groupId: membership.groupId, joined: '1' },
+      });
+    } catch (error) {
+      const status = error instanceof ApiError ? error.status : 0;
       Alert.alert(
-        result.reason === 'already_member' ? 'Already joined' : 'Invite not found',
-        result.reason === 'already_member'
-          ? 'You already belong to this group.'
-          : 'Check the invite link or code and try again.'
+        status === 409
+          ? 'Already joined'
+          : status === 404
+            ? 'Invite not found'
+            : 'Could not join group',
+        error instanceof Error ? error.message : 'Check the invite and try again.'
       );
-      return;
+      joiningLock.current = false;
     }
-
-    router.replace({ pathname: '/groups/[groupId]', params: { groupId: result.group.id, joined: '1' } });
-  };
-
-  const copyInviteLink = async (code: string) => {
-    await Clipboard.setStringAsync(`${INVITE_BASE_URL}${code}`);
-    Alert.alert('Invite link copied', 'Paste it into the invite field to join this test group.');
   };
 
   return (
-    <KeyboardAvoidingView className="flex-1 bg-background" behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+    <KeyboardAvoidingView
+      className="bg-background flex-1"
+      behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <ScrollView
         className="flex-1"
         keyboardShouldPersistTaps="handled"
@@ -70,7 +62,7 @@ export default function JoinGroupScreen() {
         <View className="gap-2">
           <ScreenBackButton label="Groups" accessibilityLabel="Back to groups" onPress={goBack} />
           <Text variant="screenTitle">Join a group</Text>
-          <Text variant="secondary">Enter an invite link or its code.</Text>
+          <Text variant="secondary">Enter a group invite link or its code.</Text>
         </View>
 
         <View className="gap-2">
@@ -80,49 +72,28 @@ export default function JoinGroupScreen() {
             value={inviteInput}
             onChangeText={setInviteInput}
             placeholder="Paste invite link or code"
-            autoCapitalize="characters"
+            autoCapitalize="none"
             autoCorrect={false}
             returnKeyType="go"
             onSubmitEditing={handleJoin}
             size="md"
           />
         </View>
-
-        <View className="gap-3">
-          <Text variant="sectionLabel">TEST INVITE LINKS</Text>
-          {examples.length ? examples.map(({ invite, group }) => {
-            const link = `${INVITE_BASE_URL}${invite.code}`;
-            return (
-              <Card key={invite.id} size="compact">
-                <Text variant="emphasis">{group.name}</Text>
-                <View className="flex-row items-center gap-2">
-                  <Pressable
-                    accessibilityRole="button"
-                    accessibilityLabel={`Use invite link for ${group.name}`}
-                    onPress={() => setInviteInput(link)}
-                    className="min-w-0 flex-1">
-                    <Text variant="secondary" numberOfLines={1}>{link}</Text>
-                  </Pressable>
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    accessibilityLabel={`Copy ${group.name} invite link`}
-                    onPress={() => copyInviteLink(invite.code)}
-                    className="rounded-lg">
-                    <Icon as={Copy} className="size-[17px] text-muted-foreground" />
-                  </Button>
-                </View>
-              </Card>
-            );
-          }) : (
-            <Text variant="secondary">You have joined all the sample groups.</Text>
-          )}
-        </View>
       </ScrollView>
 
-      <View className="px-5 pb-4 pt-2">
-        <Button size="xl" className="w-full" disabled={!inviteInput.trim()} onPress={handleJoin}>
-          <Text variant="emphasis">Join group</Text>
+      <View className="px-5 pt-2 pb-4">
+        <Button
+          size="xl"
+          className="w-full"
+          disabled={
+            !inviteInput.trim() ||
+            joinGroupMutation.isPending ||
+            !clerkPublishableKey ||
+            !auth?.isLoaded ||
+            !auth.userId
+          }
+          onPress={handleJoin}>
+          <Text variant="emphasis">{joinGroupMutation.isPending ? 'Joining…' : 'Join group'}</Text>
         </Button>
       </View>
     </KeyboardAvoidingView>

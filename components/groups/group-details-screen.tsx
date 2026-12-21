@@ -1,25 +1,44 @@
+import { clerkPublishableKey } from '@/components/auth/clerk-provider';
 import {
   GROUP_VISIBILITY_OPTIONS,
   GroupVisibilityOption,
 } from '@/components/groups/group-visibility-option';
-import { MemberAvatarStack } from '@/components/groups/member-avatar-stack';
+import { MemberAvatarStack, type AvatarMember } from '@/components/groups/member-avatar-stack';
+import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { ScreenBackButton } from '@/components/ui/screen-back-button';
 import { Text } from '@/components/ui/text';
-import { getGroupMemberIds, useGroupStore, type AvailabilityVisibility, type GroupMember } from '@/lib/group-store';
-import { CURRENT_USER_ID } from '@/lib/mock-user';
+import { useApiAuth } from '@/lib/api-auth-context';
+import {
+  useCreateGroupInviteMutation,
+  useGroupQuery,
+  useUpdateGroupVisibilityMutation,
+} from '@/lib/group-queries';
+import type { AvailabilityVisibility } from '@/lib/groups-api';
+import { consumePendingGroupInvite } from '@/lib/pending-group-invite';
+import { useFocusEffect, useRouter } from 'expo-router';
 import * as Clipboard from 'expo-clipboard';
-import { useRouter } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ScrollView, Share, View } from 'react-native';
-import { GroupInviteLink } from './group-invite-link';
+import { ActivityIndicator, ScrollView, Share, View } from 'react-native';
+import { GroupInviteLink as GroupInviteLinkView } from './group-invite-link';
 
 const visibilityPreviews: Record<AvailabilityVisibility, string> = {
   hidden: 'They see: Nothing at all. Todos stay private.',
-  busy_only: 'They see: Busy · Tue 14:00–16:00. Todos stay private.',
-  titles: 'They see: Project meeting · Tue 14:00–16:00. Todos stay private.',
-  full: 'They see: Project meeting, notes and location · Tue 14:00–16:00. Todos stay private.',
+  busy_only: 'They see: Busy times only. Todos stay private.',
+  titles: 'They see: Event names and times. Todos stay private.',
+  full: 'They see: Names, notes and locations. Todos stay private.',
 };
+
+function memberInitials(name: string) {
+  return (
+    name
+      .trim()
+      .split(/\s+/)
+      .slice(0, 2)
+      .map((part) => part[0]?.toUpperCase() ?? '')
+      .join('') || '?'
+  );
+}
 
 export function GroupDetailsScreen({
   groupId,
@@ -31,18 +50,25 @@ export function GroupDetailsScreen({
   showJoinedToast?: boolean;
 }) {
   const router = useRouter();
+  const auth = useApiAuth();
+  const groupQuery = useGroupQuery(groupId);
+  const createInviteMutation = useCreateGroupInviteMutation(groupId);
+  const visibilityMutation = useUpdateGroupVisibilityMutation(groupId);
   const [toastMessage, setToastMessage] = useState('');
+  const [inviteLink, setInviteLink] = useState(() => {
+    const code = consumePendingGroupInvite(groupId);
+    return code ? `https://konflux.app/g/${code}` : '';
+  });
   const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const group = useGroupStore((state) => state.groups.find((item) => item.id === groupId));
-  const invite = useGroupStore((state) => state.invites.find((item) => item.groupId === groupId));
-  const members = useGroupStore((state) => state.members);
-  const memberships = useGroupStore((state) => state.memberships);
-  const membership = useGroupStore((state) =>
-    state.memberships.find((item) => item.groupId === groupId && item.userId === CURRENT_USER_ID)
+  const hasFocusedOnce = useRef(false);
+  const group = groupQuery.data;
+
+  useFocusEffect(
+    useCallback(() => {
+      if (hasFocusedOnce.current) void groupQuery.refetch();
+      hasFocusedOnce.current = true;
+    }, [groupQuery.refetch])
   );
-  const setAvailabilityVisibility = useGroupStore((state) => state.setAvailabilityVisibility);
-  const visibility = membership?.availabilityVisibility ?? 'busy_only';
-  const inviteLink = invite ? `https://konflux.app/g/${invite.code}` : '';
 
   const showToast = useCallback((message: string) => {
     if (toastTimer.current) clearTimeout(toastTimer.current);
@@ -58,73 +84,155 @@ export function GroupDetailsScreen({
     };
   }, [showCreatedToast, showJoinedToast, showToast]);
 
+  const createInvite = async () => {
+    try {
+      const invite = await createInviteMutation.mutateAsync();
+      setInviteLink(`https://konflux.app/g/${invite.inviteCode}`);
+      showToast('Invite link created');
+    } catch (reason) {
+      showToast(reason instanceof Error ? reason.message : 'Could not create invite link');
+    }
+  };
+
   const copyInviteLink = async () => {
+    if (!inviteLink) return;
     await Clipboard.setStringAsync(inviteLink);
     showToast('Invite link copied');
   };
 
   const shareInviteLink = async () => {
-    await Share.share({ message: inviteLink });
+    if (inviteLink) await Share.share({ message: inviteLink });
   };
 
-  const groupMemberIds = group ? getGroupMemberIds(memberships, group.id) : [];
-  const groupMembers = groupMemberIds
-    .map((id) => members.find((member) => member.id === id))
-    .filter((member): member is GroupMember => member !== undefined) ?? [];
-
-  const goBack = () => {
-    if (router.canGoBack()) {
-      router.back();
-    } else {
-      router.replace('/groups');
+  const changeVisibility = async (value: AvailabilityVisibility) => {
+    if (!group || visibilityMutation.isPending || group.availabilityVisibility === value) return;
+    try {
+      await visibilityMutation.mutateAsync(value);
+    } catch (reason) {
+      showToast(reason instanceof Error ? reason.message : 'Could not update visibility');
     }
   };
 
+  const goBack = () => {
+    if (router.canGoBack()) router.back();
+    else router.replace('/groups');
+  };
+
+  if (!clerkPublishableKey) {
+    return (
+      <View className="flex-1 items-center justify-center px-6">
+        <Text variant="secondary">Sign-in is not configured.</Text>
+      </View>
+    );
+  }
+
+  if (!auth?.isLoaded || groupQuery.isLoading) {
+    return (
+      <View className="flex-1 items-center justify-center">
+        <ActivityIndicator />
+      </View>
+    );
+  }
+
+  if (!auth.userId) {
+    return (
+      <View className="flex-1 items-center justify-center gap-2 px-6">
+        <Text variant="cardTitle">Sign in to view this group</Text>
+        <Text variant="secondary" className="text-center">
+          Sign in from the You tab, then return here.
+        </Text>
+      </View>
+    );
+  }
+
+  if (groupQuery.error && !group) {
+    return (
+      <View className="flex-1 items-center justify-center gap-3 px-6">
+        <Text variant="cardTitle">Could not load group</Text>
+        <Text variant="secondary" className="text-center">
+          {groupQuery.error.message}
+        </Text>
+        <Button variant="outline" size="sm" onPress={() => void groupQuery.refetch()}>
+          <Text variant="emphasis">Try again</Text>
+        </Button>
+      </View>
+    );
+  }
+
+  const groupMembers: AvatarMember[] = (group?.members ?? []).map((member) => ({
+    id: member.id,
+    name: member.displayName,
+    initials: memberInitials(member.displayName),
+  }));
+
   return (
     <ScrollView
-      className="flex-1 bg-background"
+      className="bg-background flex-1"
       showsVerticalScrollIndicator={false}
       contentContainerClassName="gap-5 px-5 pb-8 pt-10">
       <ScreenBackButton label="Group" accessibilityLabel="Back to groups" onPress={goBack} />
-
       {group ? (
         <>
           <View className="gap-3">
             <Text variant="screenTitle">{group.name}</Text>
             <View className="flex-row items-center gap-3">
-              <MemberAvatarStack members={groupMembers} totalMembers={groupMemberIds.length} maxVisible={4} />
-              <Text variant="secondary">{groupMemberIds.length} members</Text>
+              <MemberAvatarStack
+                members={groupMembers}
+                totalMembers={group.memberCount}
+                maxVisible={4}
+              />
+              <Text variant="secondary">
+                {group.memberCount} {group.memberCount === 1 ? 'member' : 'members'}
+              </Text>
             </View>
             {inviteLink ? (
-              <GroupInviteLink link={inviteLink} onCopy={copyInviteLink} onShare={shareInviteLink} />
-            ) : null}
+              <GroupInviteLinkView
+                link={inviteLink}
+                onCopy={copyInviteLink}
+                onShare={shareInviteLink}
+              />
+            ) : (
+              <Card size="compact" className="gap-2">
+                <Text variant="secondary">Create a fresh invite link to share with someone.</Text>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  disabled={createInviteMutation.isPending}
+                  onPress={createInvite}>
+                  <Text variant="emphasis">
+                    {createInviteMutation.isPending ? 'Creating…' : 'Create invite link'}
+                  </Text>
+                </Button>
+              </Card>
+            )}
           </View>
 
           <View className="gap-3">
-            <Text variant="sectionLabel">
-              What this group sees of you
-            </Text>
+            <Text variant="sectionLabel">What this group sees of you</Text>
             {GROUP_VISIBILITY_OPTIONS.map((option) => (
               <GroupVisibilityOption
                 key={option.value}
                 option={option}
-                selected={visibility === option.value}
-                onSelect={(value) => setAvailabilityVisibility(group.id, CURRENT_USER_ID, value)}
+                selected={group.availabilityVisibility === option.value}
+                onSelect={changeVisibility}
               />
             ))}
+            {visibilityMutation.isPending ? (
+              <Text variant="captionBody">Saving visibility…</Text>
+            ) : null}
           </View>
 
           <Card variant="canvas" size="compact">
-            <Text variant="captionBody">{visibilityPreviews[visibility]}</Text>
+            <Text variant="captionBody">{visibilityPreviews[group.availabilityVisibility]}</Text>
           </Card>
         </>
-      ) : (
-        <Text variant="secondary">This group could not be found.</Text>
-      )}
+      ) : null}
       {toastMessage ? (
-        <View pointerEvents="none" className="absolute bottom-5 left-5 right-5 items-center">
-          <View className="rounded-xl bg-foreground px-4 py-3">
-            <Text variant="secondaryMedium" className="text-background">{toastMessage}</Text>
+        <View pointerEvents="none" className="absolute right-5 bottom-5 left-5 items-center">
+          <View className="bg-foreground rounded-xl px-4 py-3">
+            <Text variant="secondaryMedium" className="text-background">
+              {toastMessage}
+            </Text>
           </View>
         </View>
       ) : null}

@@ -2,16 +2,14 @@ import { Button } from '@/components/ui/button';
 import { ScreenBackButton } from '@/components/ui/screen-back-button';
 import { TextField } from '@/components/ui/text-field';
 import { Text } from '@/components/ui/text';
-import { useGroupStore, type AvailabilityVisibility } from '@/lib/group-store';
+import { clerkPublishableKey } from '@/components/auth/clerk-provider';
+import { useApiAuth } from '@/lib/api-auth-context';
+import { useCreateGroupMutation } from '@/lib/group-queries';
+import type { AvailabilityVisibility } from '@/lib/groups-api';
+import { setPendingGroupInvite } from '@/lib/pending-group-invite';
 import { router } from 'expo-router';
 import { useRef, useState } from 'react';
-import {
-  Alert,
-  KeyboardAvoidingView,
-  Platform,
-  ScrollView,
-  View,
-} from 'react-native';
+import { Alert, KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native';
 import { GroupVisibilitySelector } from './group-visibility-selector';
 
 function SectionLabel({ children }: { children: string }) {
@@ -19,7 +17,8 @@ function SectionLabel({ children }: { children: string }) {
 }
 
 export function CreateGroupScreen() {
-  const createGroup = useGroupStore((state) => state.createGroup);
+  const auth = useApiAuth();
+  const createGroupMutation = useCreateGroupMutation();
   const [name, setName] = useState('');
   const [visibility, setVisibility] = useState<AvailabilityVisibility>('busy_only');
   const creationLock = useRef(false);
@@ -29,7 +28,7 @@ export function CreateGroupScreen() {
     else router.replace('/groups');
   };
 
-  const handleCreateGroup = () => {
+  const handleCreateGroup = async () => {
     const trimmedName = name.trim();
     if (!trimmedName) {
       Alert.alert('Add a group name', 'Enter a name before creating the group.');
@@ -38,19 +37,22 @@ export function CreateGroupScreen() {
 
     if (creationLock.current) return;
     creationLock.current = true;
-    const result = createGroup(trimmedName, visibility);
-    if (!result.success) {
+    try {
+      const result = await createGroupMutation.mutateAsync({ name: trimmedName, visibility });
+      setPendingGroupInvite(result.group.id, result.invite.inviteCode);
+      router.replace({
+        pathname: '/groups/[groupId]',
+        params: { groupId: result.group.id, created: '1' },
+      });
+    } catch (error) {
+      Alert.alert('Could not create group', error instanceof Error ? error.message : 'Try again.');
       creationLock.current = false;
-      Alert.alert('Check the group name', 'Use a group name with 1 to 40 characters.');
-      return;
     }
-    const { group } = result;
-    router.replace({ pathname: '/groups/[groupId]', params: { groupId: group.id, created: '1' } });
   };
 
   return (
     <KeyboardAvoidingView
-      className="flex-1 bg-background"
+      className="bg-background flex-1"
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <ScrollView
         className="flex-1"
@@ -69,7 +71,7 @@ export function CreateGroupScreen() {
             value={name}
             onChangeText={setName}
             placeholder="e.g. Gaming crew"
-            maxLength={40}
+            maxLength={100}
             returnKeyType="done"
             size="md"
           />
@@ -81,13 +83,21 @@ export function CreateGroupScreen() {
         </View>
       </ScrollView>
 
-      <View className="px-5 pb-4 pt-2">
+      <View className="px-5 pt-2 pb-4">
         <Button
           size="xl"
           className="w-full"
-          disabled={!name.trim()}
+          disabled={
+            !name.trim() ||
+            createGroupMutation.isPending ||
+            !clerkPublishableKey ||
+            !auth?.isLoaded ||
+            !auth.userId
+          }
           onPress={handleCreateGroup}>
-          <Text variant="emphasis">Create group</Text>
+          <Text variant="emphasis">
+            {createGroupMutation.isPending ? 'Creating…' : 'Create group'}
+          </Text>
         </Button>
       </View>
     </KeyboardAvoidingView>
