@@ -6,7 +6,8 @@ import { modalBackdropVariants, modalSurfaceVariants } from '@/components/ui/mod
 import { ProposalChoiceChip } from '@/components/plans/proposal-choice-chip';
 import { dateAtTime, toCalendarDateKey } from '@/lib/calendar-dates';
 import { useCreateCalendarEventMutation } from '@/lib/calendar-queries';
-import { useTodoStore, type TodoPrivacy } from '@/lib/todo-store';
+import { useCreateTodoMutation } from '@/lib/todo-queries';
+import type { TodoVisibility } from '@/lib/todos-api';
 import { useThemeColors } from '@/lib/theme';
 import DateTimePicker from '@expo/ui/community/datetime-picker';
 import { useEffect, useState } from 'react';
@@ -24,12 +25,10 @@ import { useUniwind } from 'uniwind';
 type ItemKind = 'event' | 'todo';
 type PickerMode = 'date' | 'time';
 
-const todoPrivacyOptions: { value: TodoPrivacy; label: string }[] = [
-  { value: 'private', label: 'Private' },
+const todoPrivacyOptions: { value: TodoVisibility; label: string }[] = [
+  { value: 'hidden', label: 'Private' },
   { value: 'titleOnly', label: 'Title only' },
-  { value: 'homies', label: 'Friends' },
-  { value: 'dogs', label: 'Group' },
-  { value: 'public', label: 'Public' },
+  { value: 'public', label: 'Groups' },
 ];
 
 const durations = [30, 60, 90, 120];
@@ -69,7 +68,7 @@ export function CalendarItemComposer({
   onClose: () => void;
 }) {
   const { theme } = useUniwind();
-  const addTodo = useTodoStore((state) => state.addTodo);
+  const createTodoMutation = useCreateTodoMutation();
   const createEventMutation = useCreateCalendarEventMutation();
   const [kind, setKind] = useState<ItemKind | null>(null);
   const [title, setTitle] = useState('');
@@ -78,7 +77,7 @@ export function CalendarItemComposer({
   const [todoDueDate, setTodoDueDate] = useState<Date | null>(null);
   const [eventTime, setEventTime] = useState(() => initialTime(selectedDate));
   const [durationMinutes, setDurationMinutes] = useState(60);
-  const [privacy, setPrivacy] = useState<TodoPrivacy>('private');
+  const [privacy, setPrivacy] = useState<TodoVisibility>('hidden');
   const [pickerMode, setPickerMode] = useState<PickerMode | null>(null);
   const [pickerDraft, setPickerDraft] = useState(new Date());
   const colors = useThemeColors();
@@ -94,9 +93,10 @@ export function CalendarItemComposer({
     setTodoDueDate(null);
     setEventTime(initialTime(selectedDate));
     setDurationMinutes(60);
-    setPrivacy('private');
+    setPrivacy('hidden');
     setPickerMode(null);
     createEventMutation.reset();
+    createTodoMutation.reset();
   }, [visible, selectedDate]);
 
   const openPicker = (mode: PickerMode) => {
@@ -123,12 +123,16 @@ export function CalendarItemComposer({
     const cleanTitle = title.trim();
     if (!cleanTitle || !kind) return;
     if (kind === 'todo') {
-      const added = addTodo({
-        title: cleanTitle,
-        privacy,
-        dueDate: todoDueDate ? toCalendarDateKey(todoDueDate) : undefined,
-      });
-      if (added) onClose();
+      try {
+        await createTodoMutation.mutateAsync({
+          title: cleanTitle,
+          visibility: privacy,
+          dueDate: todoDueDate ? toCalendarDateKey(todoDueDate) : null,
+        });
+        onClose();
+      } catch (error) {
+        Alert.alert('Could not add to-do', error instanceof Error ? error.message : 'Please try again.');
+      }
     } else {
       const startsAt = dateAtTime(eventDate, eventTime);
       const endsAt = new Date(startsAt.getTime() + durationMinutes * 60_000);
@@ -328,11 +332,11 @@ export function CalendarItemComposer({
                   <Button
                     size="xl"
                     className="w-full"
-                    disabled={!title.trim() || (kind === 'event' && createEventMutation.isPending)}
+                    disabled={!title.trim() || (kind === 'event' ? createEventMutation.isPending : createTodoMutation.isPending)}
                     onPress={() => void save()}>
                     <Text variant="emphasis">
-                      {kind === 'event' && createEventMutation.isPending
-                        ? 'Saving event…'
+                      {createEventMutation.isPending || createTodoMutation.isPending
+                        ? `Saving ${kind === 'todo' ? 'to-do' : 'event'}…`
                         : `Add ${kind === 'todo' ? 'to-do' : 'event'}`}
                     </Text>
                   </Button>

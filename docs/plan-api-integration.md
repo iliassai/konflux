@@ -10,7 +10,7 @@ The Plans tab now uses the authenticated Konflux API for candidate search, propo
 4. **Vote:** a plan participant submits or replaces their choices through `PUT /plans/{planId}/responses/me`. Sending an empty slot list records that none of the choices work.
 5. **Review and confirm:** the plan details screen shows aggregate totals. Only the creator can confirm a slot with at least one vote. The backend marks the plan confirmed; calendar reads can then include that confirmed slot.
 
-The Calendar tab's vote prompt reads pending plans from the API. Its event list reads the M4 calendar-items API, so confirmed plan slots appear there without a duplicated event row. Events created in the calendar composer are persisted through the M4 event API. To-dos still use local state, and weekly recurring availability is not yet synchronized from the app.
+The Calendar tab's vote prompt reads pending plans from the API. Its event list reads the M4 calendar-items API, so confirmed plan slots appear there without a duplicated event row. Events created in the calendar composer are persisted through the M4 event API. To-dos and weekly recurring busy blocks are also synchronized through the API; use **You → Weekly availability** to edit recurring busy intervals.
 
 ## Manual test with two accounts
 
@@ -22,4 +22,4 @@ The Calendar tab's vote prompt reads pending plans from the API. Its event list 
 6. As account A, open the plan details and confirm a slot with at least one vote. Confirm that account B cannot see the creator-only confirmation action.
 7. Reopen the plan from each account and check response counts, vote totals, and confirmed state.
 
-Candidate availability is only as accurate as data already stored by the backend. New personal events created through the app are stored by the backend, but the mobile app does not yet sync weekly recurring availability or its old local mock events. Newly created accounts with no backend schedule data may therefore appear mostly free. The to-do UI also remains local until its client integration slice.
+Candidate availability is only as accurate as data already stored by the backend. New personal events and weekly busy blocks created through the app are stored by the backend; legacy mock events are not migrated. Newly created accounts with no backend schedule data may therefore appear mostly free.

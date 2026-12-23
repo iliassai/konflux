@@ -1,6 +1,6 @@
 # Groups API integration (development)
 
-The Groups tab reads and writes group data through the Spring Boot API. Plan proposal, candidate search, voting, results, and confirmation also use the API. Calendar events and confirmed plan items read from the API, and new calendar events are written there. Each request asks Clerk for a current session token and sends it as a bearer token. TanStack Query owns the remote cache and invalidates it after mutations. To-dos and recurring availability still use local/mock state until their client integration work.
+The Groups tab reads and writes group data through the Spring Boot API. Plan proposal, candidate search, voting, results, and confirmation also use the API. Calendar events and confirmed plan items read from the API, and new calendar events are written there. To-dos and weekly recurring busy blocks are also synchronized through the API. Each request asks Clerk for a current session token and sends it as a bearer token. TanStack Query owns the remote cache and invalidates or replaces cached data after mutations.
 
 ## Configure the mobile API address
 
@@ -34,4 +34,4 @@ Invite codes are bearer secrets. The app holds a newly created code only for the
 
 The development computer must expose the backend port to the device; `localhost` on a phone points back to the phone itself.
 
-For the proposal and voting flow, follow [`plan-api-integration.md`](plan-api-integration.md). Candidate availability currently reflects data stored in the backend; mobile weekly availability and personal-event synchronization are still pending.
+For the proposal and voting flow, follow [`plan-api-integration.md`](plan-api-integration.md). Candidate availability reflects weekly busy blocks and blocking events stored in the backend. Manage recurring busy intervals from **You → Weekly availability**; the calendar composer writes personal events to the same backend. To-dos use the backend visibility values `hidden`, `titleOnly`, and `public`.
