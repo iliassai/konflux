@@ -1,8 +1,8 @@
-import { PlanCard, type PlanCardData } from '@/components/plans/plan-card';
+import { PlanCard } from '@/components/plans/plan-card';
 import type { PlanListView } from '@/components/plans/plan-view-toggle';
+import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
-import { getGroupMemberIds, useGroupStore } from '@/lib/group-store';
-import { usePlanStore } from '@/lib/plan-store';
+import { useAllGroupPlansQuery } from '@/lib/plan-queries';
 import { useRouter } from 'expo-router';
 import { FlatList, View } from 'react-native';
 
@@ -12,28 +12,20 @@ function PlanSeparator() {
 
 export function PlanList({ view }: { view: PlanListView }) {
   const router = useRouter();
-  const plans = usePlanStore((state) => state.plans);
-  const responses = usePlanStore((state) => state.responses);
-  const groups = useGroupStore((state) => state.groups);
-  const memberships = useGroupStore((state) => state.memberships);
-
-  const planData: PlanCardData[] = plans
-    .filter((plan) => view === 'confirmed'
-      ? plan.status === 'confirmed'
-      : plan.status === 'draft' || plan.status === 'voting')
-    .map((plan) => {
-      const group = groups.find((item) => item.id === plan.groupId);
-      const answeredCount = new Set(
-        responses.filter((response) => response.planId === plan.id).map((response) => response.memberId)
-      ).size;
-
-      return {
-        plan,
-        groupName: group?.name ?? 'Group',
-        answeredCount,
-        memberCount: group ? getGroupMemberIds(memberships, group.id).length : 0,
-      };
-    });
+  const query = useAllGroupPlansQuery();
+  const groupNames = new Map(query.groups.map((group) => [group.id, group.name]));
+  const planData = query.data
+    .filter((plan) =>
+      view === 'confirmed'
+        ? plan.status === 'confirmed'
+        : plan.status === 'draft' || plan.status === 'voting'
+    )
+    .map((plan) => ({
+      plan,
+      groupName: groupNames.get(plan.groupId) ?? 'Group',
+      answeredCount: plan.responseCount,
+      memberCount: plan.participantCount,
+    }));
 
   return (
     <FlatList
@@ -42,18 +34,44 @@ export function PlanList({ view }: { view: PlanListView }) {
       renderItem={({ item }) => (
         <PlanCard
           data={item}
-          onPress={() => router.push({ pathname: '/plans/[planId]', params: { planId: item.plan.id } })}
+          onPress={() =>
+            router.push({ pathname: '/plans/[planId]', params: { planId: item.plan.id } })
+          }
         />
       )}
       ItemSeparatorComponent={PlanSeparator}
       showsVerticalScrollIndicator={false}
-      contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 16 }}
+      contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 16, flexGrow: 1 }}
+      ListHeaderComponent={
+        query.isError ? (
+          <View className="gap-2 pb-4">
+            <Text variant="bodySecondary">
+              Could not load plans. Check your connection and retry.
+            </Text>
+            <Button
+              variant="outline"
+              size="sm"
+              className="self-start"
+              onPress={() => void query.refetch()}>
+              <Text>Retry</Text>
+            </Button>
+          </View>
+        ) : undefined
+      }
       ListEmptyComponent={
-        <View className="items-center gap-1 py-12">
-          <Text variant="cardTitle">No {view} plans</Text>
-          <Text variant="secondary" className="text-center">
-            New group plans will show up here.
+        <View className="flex-1 items-center justify-center gap-1 py-12">
+          <Text variant="cardTitle">
+            {query.isLoading
+              ? 'Loading plans…'
+              : query.isError
+                ? 'Plans unavailable'
+                : `No ${view} plans`}
           </Text>
+          {!query.isLoading && !query.isError ? (
+            <Text variant="secondary" className="text-center">
+              New group plans will show up here.
+            </Text>
+          ) : null}
         </View>
       }
     />

@@ -3,13 +3,12 @@ import { Text } from '@/components/ui/text';
 import { TextField } from '@/components/ui/text-field';
 import { ScreenBackButton } from '@/components/ui/screen-back-button';
 import { modalBackdropVariants, modalSurfaceVariants } from '@/components/ui/modal-surfaces';
-import { useGroupStore } from '@/lib/group-store';
-import { CURRENT_USER_ID } from '@/lib/mock-user';
+import { useGroupsQuery } from '@/lib/group-queries';
 import { useThemeColors } from '@/lib/theme';
 import { toCalendarDateKey } from '@/lib/calendar-dates';
 import DateTimePicker from '@expo/ui/community/datetime-picker';
 import { router } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Modal, Platform, Pressable, ScrollView, View } from 'react-native';
 import { useUniwind } from 'uniwind';
 import { ProposalChoiceChip } from './proposal-choice-chip';
@@ -36,22 +35,26 @@ function SectionLabel({ children }: { children: string }) {
 
 export function ProposePlanScreen() {
   const { theme } = useUniwind();
-  const allGroups = useGroupStore((state) => state.groups);
-  const memberships = useGroupStore((state) => state.memberships);
-  const groups = allGroups.filter((group) =>
-    memberships.some((membership) => membership.groupId === group.id && membership.userId === CURRENT_USER_ID)
-  );
+  const groupsQuery = useGroupsQuery();
+  const groups = groupsQuery.data ?? [];
   const [title, setTitle] = useState('');
-  const [groupId, setGroupId] = useState(groups[0]?.id ?? '');
+  const [groupId, setGroupId] = useState('');
   const [duration, setDuration] = useState<DurationChoice>('2 h');
   const [customHours, setCustomHours] = useState('');
   const [fromDate, setFromDate] = useState(() => new Date());
   const [toDate, setToDate] = useState(() => addDays(new Date(), 7));
   const [activeDateField, setActiveDateField] = useState<DateField | null>(null);
   const [draftDate, setDraftDate] = useState(new Date());
-  const customDurationIsValid = duration !== 'Custom' ||
-    (Number.isFinite(Number(customHours)) && Number(customHours) >= 0.5 && Number(customHours) <= 12);
-  const dateRangeIsValid = fromDate.getTime() <= toDate.getTime() && dateDifferenceInDays(fromDate, toDate) <= 30;
+  useEffect(() => {
+    if (!groupId && groups.length > 0) setGroupId(groups[0].id);
+  }, [groupId, groups]);
+  const customDurationIsValid =
+    duration !== 'Custom' ||
+    (Number.isFinite(Number(customHours)) &&
+      Number(customHours) >= 0.5 &&
+      Number(customHours) <= 12);
+  const dateRangeIsValid =
+    fromDate.getTime() <= toDate.getTime() && dateDifferenceInDays(fromDate, toDate) <= 30;
   const isFormValid = Boolean(
     title.trim() &&
     groups.some((group) => group.id === groupId) &&
@@ -82,9 +85,10 @@ export function ProposePlanScreen() {
 
   const findFreeSlots = () => {
     if (!isFormValid) return;
-    const durationMinutes = duration === 'Custom'
-      ? Math.round(Number(customHours) * 60)
-      : Number.parseInt(duration, 10) * 60;
+    const durationMinutes =
+      duration === 'Custom'
+        ? Math.round(Number(customHours) * 60)
+        : Number.parseInt(duration, 10) * 60;
     router.push({
       pathname: '/plans/proposal-results',
       params: {
@@ -98,7 +102,7 @@ export function ProposePlanScreen() {
   };
 
   return (
-    <View className="flex-1 bg-background">
+    <View className="bg-background flex-1">
       <ScrollView
         className="flex-1"
         showsVerticalScrollIndicator={false}
@@ -106,7 +110,11 @@ export function ProposePlanScreen() {
         keyboardShouldPersistTaps="handled">
         <View className="gap-2">
           <View className="flex-row items-center">
-            <ScreenBackButton label="Step 1 of 2" accessibilityLabel="Back to Plans" onPress={goBack} />
+            <ScreenBackButton
+              label="Step 1 of 2"
+              accessibilityLabel="Back to Plans"
+              onPress={goBack}
+            />
           </View>
           <Text variant="screenTitle">Propose</Text>
         </View>
@@ -125,16 +133,28 @@ export function ProposePlanScreen() {
 
         <View className="gap-2">
           <SectionLabel>GROUP</SectionLabel>
-          <View className="flex-row flex-wrap gap-2">
-            {groups.map((group) => (
-              <ProposalChoiceChip
-                key={group.id}
-                label={group.name}
-                selected={groupId === group.id}
-                onPress={() => setGroupId(group.id)}
-              />
-            ))}
-          </View>
+          {groupsQuery.isLoading ? <Text variant="secondary">Loading your groups…</Text> : null}
+          {groupsQuery.isError ? (
+            <View className="gap-2">
+              <Text variant="bodySecondary">Could not load your groups.</Text>
+              <Button variant="outline" size="sm" onPress={() => void groupsQuery.refetch()}>
+                <Text>Retry</Text>
+              </Button>
+            </View>
+          ) : groups.length ? (
+            <View className="flex-row flex-wrap gap-2">
+              {groups.map((group) => (
+                <ProposalChoiceChip
+                  key={group.id}
+                  label={group.name}
+                  selected={groupId === group.id}
+                  onPress={() => setGroupId(group.id)}
+                />
+              ))}
+            </View>
+          ) : !groupsQuery.isLoading ? (
+            <Text variant="bodySecondary">Join or create a group before proposing a plan.</Text>
+          ) : null}
         </View>
 
         <View className="gap-2">
@@ -161,7 +181,9 @@ export function ProposePlanScreen() {
                 state={!customDurationIsValid ? 'invalid' : 'default'}
               />
               {!customDurationIsValid && customHours ? (
-                <Text variant="caption" className="text-destructive">Enter a duration between 0.5 and 12 hours.</Text>
+                <Text variant="caption" className="text-destructive">
+                  Enter a duration between 0.5 and 12 hours.
+                </Text>
               ) : null}
             </View>
           ) : null}
@@ -173,16 +195,13 @@ export function ProposePlanScreen() {
         </View>
 
         <Text variant="bodySecondary">
-          Search up to 30 days ahead. Busy blocks and confirmed plans are checked; nobody&apos;s event details are shown.
+          Search up to 30 days ahead. Busy blocks and confirmed plans are checked; nobody&apos;s
+          event details are shown.
         </Text>
       </ScrollView>
 
-      <View className="px-5 pb-4 pt-2">
-        <Button
-          size="xl"
-          className="w-full"
-          disabled={!isFormValid}
-          onPress={findFreeSlots}>
+      <View className="px-5 pt-2 pb-4">
+        <Button size="xl" className="w-full" disabled={!isFormValid} onPress={findFreeSlots}>
           <Text variant="emphasis">Find free slots</Text>
         </Button>
       </View>
@@ -217,7 +236,10 @@ export function ProposePlanScreen() {
               onPress={(event) => event.stopPropagation()}
               className={modalSurfaceVariants({ variant: 'dialog' })}>
               <View className="flex-row items-center justify-between px-5 pb-2">
-                <Button variant="destructiveGhost" size="sm" onPress={() => setActiveDateField(null)}>
+                <Button
+                  variant="destructiveGhost"
+                  size="sm"
+                  onPress={() => setActiveDateField(null)}>
                   <Text>Cancel</Text>
                 </Button>
                 <Text variant="emphasis">

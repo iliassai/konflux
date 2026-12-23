@@ -213,9 +213,10 @@ The store contains state and actions; the UI reads it and calls actions. Do not 
 Current stores:
 
 - [`lib/group-store.ts`](../lib/group-store.ts): mock groups, members, memberships, group invites, group-level plan summaries, votes, and visibility updates. Group creation adds the creator's membership and a mock invite code.
-- [`lib/plan-store.ts`](../lib/plan-store.ts): mock plans, slots, and responses. It currently seeds sample data but does not yet expose create/update actions.
-- [`lib/todo-store.ts`](../lib/todo-store.ts): todos and actions to add, toggle, or change privacy.
-- [`lib/event-store.ts`](../lib/event-store.ts): sample calendar events; currently read-only.
+- [`lib/plan-store.ts`](../lib/plan-store.ts): legacy mock plans, slots, and responses; the Plans screens use the authenticated API queries.
+- [`lib/todo-queries.ts`](../lib/todo-queries.ts): authenticated to-do list and create/update/delete mutations. `lib/todos-api.ts` defines the backend contract.
+- [`lib/availability-queries.ts`](../lib/availability-queries.ts): authenticated weekly busy-block read and replacement. `lib/availability-api.ts` defines the request and response types.
+- [`lib/event-store.ts`](../lib/event-store.ts): legacy sample calendar events; calendar screens use `lib/calendar-queries.ts` for server data.
 
 ### Derived values
 
@@ -227,12 +228,12 @@ For scheduling, be clear whether a value is a **date** (a calendar day, like `20
 
 ### Current prototype boundaries
 
-- The Calendar's selected date is local UI state. Events and todos are not yet filtered by that selected date.
+- The Calendar's selected date and week/month view are local UI state. Events are fetched for the selected day; to-dos are fetched as an independent list.
 - Event sample objects currently have a display time, not a full date/time relation.
 - Plans and group plan summaries are represented in two stores. Before adding backend behavior, decide on one canonical Plan model and derive group summaries from it.
-- The proposal screen's form values are local. Step 2 is not implemented, so the button is still a handoff placeholder.
-- Group creation now works within the session, but the generated `konflux.app` invite URL is a mock; invite acceptance, deep linking, and server-issued invite codes are not implemented.
-- No store persists or synchronizes data with an account/server yet.
+- Group creation, invites, membership, plan proposals, voting, confirmation, personal events, to-dos, and weekly busy blocks use the API when signed in and configured.
+- Invite acceptance supports the backend invite code/link flow. External calendar import, push notifications, and widget behavior remain placeholders.
+- Group, plan, calendar event, to-do, and recurring weekly availability flows use the authenticated API. The old Zustand group, plan, event, todo, and availability stores remain as prototype data and should not be treated as authoritative for those connected flows.
 
 As the app grows, keep stable IDs and explicit models. A future backend layer can load and save these models; screens should not need to know the database details.
 

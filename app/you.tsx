@@ -7,6 +7,7 @@ import { ThemeSelector, type AppTheme } from '@/components/you/theme-selector';
 import { Button } from '@/components/ui/button';
 import { Icon } from '@/components/ui/icon';
 import { ClerkSessionPanel } from '@/components/auth/clerk-session-panel';
+import { WeeklyAvailabilityEditor } from '@/components/you/weekly-availability-editor';
 import { clerkPublishableKey } from '@/components/auth/clerk-provider';
 import { Text } from '@/components/ui/text';
 import { ScreenHeading } from '@/components/ui/screen-heading';
@@ -80,6 +81,11 @@ export default function YouScreen() {
           }}
           onClose={() => setVisibilityPickerVisible(false)}
         />
+
+        <View className="gap-3">
+          <Text variant="sectionLabel">Weekly availability</Text>
+          <WeeklyAvailabilityEditor />
+        </View>
 
         <View className="gap-3">
           <Text variant="sectionLabel">Theme</Text>

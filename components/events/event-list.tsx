@@ -1,22 +1,58 @@
 import { EventCard } from '@/components/events/event-card';
-import { getEventDateKey, useEventStore } from '@/lib/event-store';
-import { toCalendarDateKey } from '@/lib/calendar-dates';
 import { Text } from '@/components/ui/text';
+import { useGroupsQuery } from '@/lib/group-queries';
+import { useCalendarItemsQuery } from '@/lib/calendar-queries';
+import { Button } from '@/components/ui/button';
 import { View } from 'react-native';
 
 export function EventList({ date }: { date: Date }) {
-  const events = useEventStore((state) => state.events);
-  const dateKey = toCalendarDateKey(date);
-  const dayEvents = events.filter((event) => getEventDateKey(event) === dateKey);
+  const itemsQuery = useCalendarItemsQuery(date);
+  const groupsQuery = useGroupsQuery();
+  const groupNames = new Map((groupsQuery.data ?? []).map((group) => [group.id, group.name]));
+  const items = itemsQuery.data ?? [];
+
+  if (itemsQuery.isLoading) {
+    return <Text variant="secondary">Loading calendar items…</Text>;
+  }
+
+  if (itemsQuery.isError) {
+    return (
+      <View className="gap-2">
+        <Text variant="bodySecondary">
+          {itemsQuery.error instanceof Error
+            ? itemsQuery.error.message
+            : 'Could not load calendar items.'}
+        </Text>
+        <Button
+          variant="outline"
+          size="sm"
+          className="self-start"
+          onPress={() => void itemsQuery.refetch()}>
+          <Text>Retry</Text>
+        </Button>
+      </View>
+    );
+  }
+
+  if (!items.length) return <Text variant="secondary">No events on this day.</Text>;
 
   return (
     <View className="w-full gap-3">
-      {dayEvents.map((event) => (
-        <EventCard key={event.id} event={event} />
+      {items.map((item) => (
+        <EventCard
+          key={`${item.sourceType}:${item.sourceId}`}
+          event={{
+            id: item.id,
+            title: item.title,
+            startsAt: item.startsAt,
+            sourceType: item.sourceType,
+            details:
+              item.sourceType === 'confirmed_plan' && item.groupId
+                ? `${groupNames.get(item.groupId) ?? 'Group'} · confirmed plan`
+                : item.details,
+          }}
+        />
       ))}
-      {dayEvents.length === 0 ? (
-        <Text variant="secondary">No events on this day.</Text>
-      ) : null}
     </View>
   );
 }

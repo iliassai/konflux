@@ -3,7 +3,7 @@ import { PlanViewToggle, type PlanListView } from '@/components/plans/plan-view-
 import { Button } from '@/components/ui/button';
 import { ScreenHeading } from '@/components/ui/screen-heading';
 import { Text } from '@/components/ui/text';
-import { usePlanStore } from '@/lib/plan-store';
+import { useAllGroupPlansQuery } from '@/lib/plan-queries';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
@@ -11,21 +11,23 @@ import { View } from 'react-native';
 export default function PlansScreen() {
   const router = useRouter();
   const [view, setView] = useState<PlanListView>('open');
-  const plans = usePlanStore((state) => state.plans);
-  const openPlanCount = plans.filter((plan) => plan.status === 'draft' || plan.status === 'voting').length;
+  const plansQuery = useAllGroupPlansQuery();
+  const openPlanCount = plansQuery.data.filter(
+    (plan) => plan.status === 'draft' || plan.status === 'voting'
+  ).length;
 
   return (
-    <View className="flex-1 bg-background">
-      <View className="gap-5 px-5 pb-3 pt-10">
-        <ScreenHeading eyebrow={`${openPlanCount} open`} title="Plans" />
+    <View className="bg-background flex-1">
+      <View className="gap-5 px-5 pt-10 pb-3">
+        <ScreenHeading
+          eyebrow={`${plansQuery.isLoading ? '…' : openPlanCount} open`}
+          title="Plans"
+        />
         <PlanViewToggle value={view} onChange={setView} />
       </View>
       <PlanList view={view} />
-      <View className="px-5 pb-4 pt-2">
-        <Button
-          size="xl"
-          className="w-full"
-          onPress={() => router.push('/plans/propose')}>
+      <View className="px-5 pt-2 pb-4">
+        <Button size="xl" className="w-full" onPress={() => router.push('/plans/propose')}>
           <Text variant="emphasis">+ New plan</Text>
         </Button>
       </View>
