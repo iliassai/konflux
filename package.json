@@ -11,6 +11,7 @@
   },
   "dependencies": {
     "@clerk/expo": "^4.18.9",
+    "@clerk/expo-native-components": "^1.2.0",
     "@expo/ui": "~58.0.26",
     "@rn-primitives/accordion": "^1.5.2",
     "@rn-primitives/alert-dialog": "^1.5.2",

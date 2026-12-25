@@ -4,6 +4,8 @@ import { TextField } from '@/components/ui/text-field';
 import { ScreenBackButton } from '@/components/ui/screen-back-button';
 import { modalBackdropVariants, modalSurfaceVariants } from '@/components/ui/modal-surfaces';
 import { useGroupsQuery } from '@/lib/group-queries';
+import { useApiAuth } from '@/lib/api-auth-context';
+import { clerkPublishableKey } from '@/components/auth/clerk-provider';
 import { useThemeColors } from '@/lib/theme';
 import { toCalendarDateKey } from '@/lib/calendar-dates';
 import DateTimePicker from '@expo/ui/community/datetime-picker';
@@ -35,6 +37,7 @@ function SectionLabel({ children }: { children: string }) {
 
 export function ProposePlanScreen() {
   const { theme } = useUniwind();
+  const auth = useApiAuth();
   const groupsQuery = useGroupsQuery();
   const groups = groupsQuery.data ?? [];
   const [title, setTitle] = useState('');
@@ -133,15 +136,25 @@ export function ProposePlanScreen() {
 
         <View className="gap-2">
           <SectionLabel>GROUP</SectionLabel>
-          {groupsQuery.isLoading ? <Text variant="secondary">Loading your groups…</Text> : null}
-          {groupsQuery.isError ? (
+          {!clerkPublishableKey ? (
+            <Text variant="bodySecondary">
+              Add the Clerk publishable key to connect your groups.
+            </Text>
+          ) : !auth?.isLoaded ? (
+            <Text variant="secondary">Loading account…</Text>
+          ) : !auth.userId ? (
+            <Text variant="bodySecondary">Sign in from the You tab before proposing a plan.</Text>
+          ) : groupsQuery.isLoading ? (
+            <Text variant="secondary">Loading your groups…</Text>
+          ) : null}
+          {auth?.userId && groupsQuery.isError ? (
             <View className="gap-2">
               <Text variant="bodySecondary">Could not load your groups.</Text>
               <Button variant="outline" size="sm" onPress={() => void groupsQuery.refetch()}>
                 <Text>Retry</Text>
               </Button>
             </View>
-          ) : groups.length ? (
+          ) : auth?.userId && groups.length ? (
             <View className="flex-row flex-wrap gap-2">
               {groups.map((group) => (
                 <ProposalChoiceChip
@@ -152,7 +165,7 @@ export function ProposePlanScreen() {
                 />
               ))}
             </View>
-          ) : !groupsQuery.isLoading ? (
+          ) : auth?.userId && !groupsQuery.isLoading && !groupsQuery.isError ? (
             <Text variant="bodySecondary">Join or create a group before proposing a plan.</Text>
           ) : null}
         </View>

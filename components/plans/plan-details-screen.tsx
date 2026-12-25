@@ -239,6 +239,11 @@ export function PlanDetailsScreen() {
         plan={isVoteVisible ? (plan ?? null) : null}
         groupName={groupName}
         visible={isVoteVisible}
+        isLoading={isVoteVisible && planQuery.isLoading}
+        loadError={
+          isVoteVisible && planQuery.error instanceof Error ? planQuery.error.message : null
+        }
+        onRetry={() => void planQuery.refetch()}
         onClose={() => setIsVoteVisible(false)}
       />
     </View>

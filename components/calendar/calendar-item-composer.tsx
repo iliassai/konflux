@@ -7,6 +7,8 @@ import { ProposalChoiceChip } from '@/components/plans/proposal-choice-chip';
 import { dateAtTime, toCalendarDateKey } from '@/lib/calendar-dates';
 import { useCreateCalendarEventMutation } from '@/lib/calendar-queries';
 import { useCreateTodoMutation } from '@/lib/todo-queries';
+import { useApiAuth } from '@/lib/api-auth-context';
+import { clerkPublishableKey } from '@/components/auth/clerk-provider';
 import type { TodoVisibility } from '@/lib/todos-api';
 import { useThemeColors } from '@/lib/theme';
 import DateTimePicker from '@expo/ui/community/datetime-picker';
@@ -67,6 +69,7 @@ export function CalendarItemComposer({
   selectedDate: Date;
   onClose: () => void;
 }) {
+  const auth = useApiAuth();
   const { theme } = useUniwind();
   const createTodoMutation = useCreateTodoMutation();
   const createEventMutation = useCreateCalendarEventMutation();
@@ -131,7 +134,10 @@ export function CalendarItemComposer({
         });
         onClose();
       } catch (error) {
-        Alert.alert('Could not add to-do', error instanceof Error ? error.message : 'Please try again.');
+        Alert.alert(
+          'Could not add to-do',
+          error instanceof Error ? error.message : 'Please try again.'
+        );
       }
     } else {
       const startsAt = dateAtTime(eventDate, eventTime);
@@ -177,7 +183,34 @@ export function CalendarItemComposer({
           onPress={(event) => event.stopPropagation()}
           className={modalSurfaceVariants({ variant: 'formSheet' })}>
           <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-            {!kind ? (
+            {!clerkPublishableKey ? (
+              <View className="gap-2 px-5 pt-5 pb-8">
+                <Text variant="dialogTitle">Sign-in is not configured</Text>
+                <Text variant="secondary">
+                  Add the Clerk publishable key to create calendar items.
+                </Text>
+                <Button variant="outline" onPress={close}>
+                  <Text>Close</Text>
+                </Button>
+              </View>
+            ) : !auth?.isLoaded ? (
+              <View className="gap-3 px-5 pt-5 pb-8">
+                <Text variant="secondary">Loading account…</Text>
+                <Button variant="outline" onPress={close}>
+                  <Text>Close</Text>
+                </Button>
+              </View>
+            ) : !auth.userId ? (
+              <View className="gap-2 px-5 pt-5 pb-8">
+                <Text variant="dialogTitle">Sign in to continue</Text>
+                <Text variant="secondary">
+                  Sign in from the You tab before adding calendar items.
+                </Text>
+                <Button variant="outline" onPress={close}>
+                  <Text>Close</Text>
+                </Button>
+              </View>
+            ) : !kind ? (
               <View className="gap-4 px-5 pt-5 pb-8">
                 <View className="gap-1">
                   <Text variant="dialogTitle">Add event or to-do</Text>
@@ -332,7 +365,12 @@ export function CalendarItemComposer({
                   <Button
                     size="xl"
                     className="w-full"
-                    disabled={!title.trim() || (kind === 'event' ? createEventMutation.isPending : createTodoMutation.isPending)}
+                    disabled={
+                      !title.trim() ||
+                      (kind === 'event'
+                        ? createEventMutation.isPending
+                        : createTodoMutation.isPending)
+                    }
                     onPress={() => void save()}>
                     <Text variant="emphasis">
                       {createEventMutation.isPending || createTodoMutation.isPending

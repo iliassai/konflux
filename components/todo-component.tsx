@@ -10,6 +10,7 @@ import { toCalendarDateKey } from '@/lib/calendar-dates';
 import { useDeleteTodoMutation, useTodosQuery, useUpdateTodoMutation } from '@/lib/todo-queries';
 import { useApiAuth } from '@/lib/api-auth-context';
 import type { TodoItem, TodoVisibility } from '@/lib/todos-api';
+import { clerkPublishableKey } from '@/components/auth/clerk-provider';
 import { useState } from 'react';
 import { Alert, Modal, Pressable, View } from 'react-native';
 
@@ -104,6 +105,7 @@ export function TodoList() {
   });
 
   if (query.data === undefined) {
+    if (!clerkPublishableKey) return <Text variant="secondary">Add the Clerk publishable key to sync your to-dos.</Text>;
     if (auth?.isLoaded && !auth.userId) return <Text variant="secondary">Sign in to sync your to-dos.</Text>;
     if (!auth?.isLoaded) return <Text variant="secondary">Loading account…</Text>;
     if (query.isLoading) return <Text variant="secondary">Loading to-dos…</Text>;

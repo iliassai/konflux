@@ -5,6 +5,8 @@ import { Text } from '@/components/ui/text';
 import { useAllGroupPlansQuery } from '@/lib/plan-queries';
 import { useRouter } from 'expo-router';
 import { FlatList, View } from 'react-native';
+import { useApiAuth } from '@/lib/api-auth-context';
+import { clerkPublishableKey } from '@/components/auth/clerk-provider';
 
 function PlanSeparator() {
   return <View className="h-3" />;
@@ -12,6 +14,7 @@ function PlanSeparator() {
 
 export function PlanList({ view }: { view: PlanListView }) {
   const router = useRouter();
+  const auth = useApiAuth();
   const query = useAllGroupPlansQuery();
   const groupNames = new Map(query.groups.map((group) => [group.id, group.name]));
   const planData = query.data
@@ -26,6 +29,32 @@ export function PlanList({ view }: { view: PlanListView }) {
       answeredCount: plan.responseCount,
       memberCount: plan.participantCount,
     }));
+
+  if (!clerkPublishableKey) {
+    return (
+      <View className="flex-1 items-center justify-center px-6">
+        <Text variant="secondary" className="text-center">
+          Add the Clerk publishable key to load plans.
+        </Text>
+      </View>
+    );
+  }
+  if (!auth?.isLoaded) {
+    return (
+      <View className="flex-1 items-center justify-center">
+        <Text variant="secondary">Loading account…</Text>
+      </View>
+    );
+  }
+  if (!auth.userId) {
+    return (
+      <View className="flex-1 items-center justify-center px-6">
+        <Text variant="secondary" className="text-center">
+          Sign in from the You tab to view your plans.
+        </Text>
+      </View>
+    );
+  }
 
   return (
     <FlatList

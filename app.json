@@ -36,7 +36,13 @@
       "expo-status-bar",
       "expo-secure-store",
       "expo-web-browser",
-      "@clerk/expo"
+      "@clerk/expo",
+      [
+        "@clerk/expo-native-components",
+        {
+          "theme": "./clerk-theme.json"
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true

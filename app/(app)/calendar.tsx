@@ -12,6 +12,7 @@ import { PlanVoteModal } from '@/components/events/plan-vote-modal';
 import { CalendarItemComposer } from '@/components/calendar/calendar-item-composer';
 import { useAllGroupPlansQuery, usePlanQuery } from '@/lib/plan-queries';
 import Animated, { FadeInDown, FadeOutUp, LinearTransition } from 'react-native-reanimated';
+import { Button } from '@/components/ui/button';
 
 export default function CalendarScreen() {
   const [selectedDate, setSelectedDate] = useState(() => new Date());
@@ -49,6 +50,22 @@ export default function CalendarScreen() {
             <MonthDateSelector selectedDate={selectedDate} onDateChange={setSelectedDate} />
           )}
         </Animated.View>
+        {plansQuery.isError ? (
+          <View className="gap-2">
+            <Text variant="bodySecondary">
+              {plansQuery.error instanceof Error
+                ? `Could not load pending plan votes: ${plansQuery.error.message}`
+                : 'Could not load pending plan votes.'}
+            </Text>
+            <Button
+              variant="outline"
+              size="sm"
+              className="self-start"
+              onPress={() => void plansQuery.refetch()}>
+              <Text>Retry</Text>
+            </Button>
+          </View>
+        ) : null}
         {activeVotePlan ? (
           <VotePromptCard
             title={activeVotePlan.title}
@@ -78,6 +95,11 @@ export default function CalendarScreen() {
       />
       <PlanVoteModal
         plan={selectedVotePlanQuery.data ?? null}
+        isLoading={activeVotePlanId !== null && selectedVotePlanQuery.isLoading}
+        loadError={
+          selectedVotePlanQuery.error instanceof Error ? selectedVotePlanQuery.error.message : null
+        }
+        onRetry={() => void selectedVotePlanQuery.refetch()}
         groupName={
           plansQuery.groups.find((group) => group.id === selectedVotePlanQuery.data?.groupId)
             ?.name ?? 'Group'

@@ -29,11 +29,17 @@ export function PlanVoteModal({
   groupName,
   visible,
   onClose,
+  isLoading,
+  loadError,
+  onRetry,
 }: {
   plan: PlanDetail | null;
   groupName: string;
   visible: boolean;
   onClose: () => void;
+  isLoading: boolean;
+  loadError: string | null;
+  onRetry: () => void;
 }) {
   const [selectedSlotIds, setSelectedSlotIds] = useState<string[]>([]);
   const responseMutation = useReplacePlanResponseMutation(plan?.id ?? '');
@@ -68,11 +74,7 @@ export function PlanVoteModal({
   };
 
   return (
-    <Modal
-      transparent
-      animationType="fade"
-      visible={visible && plan !== null}
-      onRequestClose={onClose}>
+    <Modal transparent animationType="fade" visible={visible} onRequestClose={onClose}>
       <Pressable
         accessibilityRole="button"
         accessibilityLabel="Close vote"
@@ -85,9 +87,11 @@ export function PlanVoteModal({
             <View className="flex-1 gap-1">
               <Text variant="secondary">{groupName} · Vote</Text>
               <Text variant="dialogTitle">{plan?.title ?? 'Plan vote'}</Text>
-              <Text variant="secondary">
-                Select every time that works for you. You can submit no times if none fit.
-              </Text>
+              {plan ? (
+                <Text variant="secondary">
+                  Select every time that works for you. You can submit no times if none fit.
+                </Text>
+              ) : null}
             </View>
             <Button
               variant="ghost"
@@ -100,6 +104,15 @@ export function PlanVoteModal({
           </View>
 
           <ScrollView showsVerticalScrollIndicator={false} contentContainerClassName="gap-3 pb-4">
+            {isLoading ? <Text variant="secondary">Loading vote options…</Text> : null}
+            {loadError ? (
+              <View className="gap-2">
+                <Text variant="bodySecondary">Could not load this plan: {loadError}</Text>
+                <Button variant="outline" size="sm" className="self-start" onPress={onRetry}>
+                  <Text>Retry</Text>
+                </Button>
+              </View>
+            ) : null}
             {plan?.slots.map((slot) => {
               const selected = selectedSlotIds.includes(slot.id);
               return (
@@ -125,33 +138,35 @@ export function PlanVoteModal({
             })}
           </ScrollView>
 
-          <View className="gap-2 pt-2">
-            <Text variant="caption" className="text-center">
-              {selectedSlotIds.length
-                ? `${selectedSlotIds.length} ${selectedSlotIds.length === 1 ? 'time' : 'times'} selected`
-                : 'No offered times work for me'}
-            </Text>
-            {responseMutation.isError ? (
-              <Text variant="caption" className="text-destructive">
-                {responseMutation.error instanceof Error
-                  ? responseMutation.error.message
-                  : 'Could not save your vote.'}
+          {plan ? (
+            <View className="gap-2 pt-2">
+              <Text variant="caption" className="text-center">
+                {selectedSlotIds.length
+                  ? `${selectedSlotIds.length} ${selectedSlotIds.length === 1 ? 'time' : 'times'} selected`
+                  : 'No offered times work for me'}
               </Text>
-            ) : null}
-            <Button
-              size="xl"
-              className="w-full"
-              disabled={responseMutation.isPending}
-              onPress={() => void handleSubmit()}>
-              <Text variant="emphasis">
-                {responseMutation.isPending
-                  ? 'Saving…'
-                  : selectedSlotIds.length
-                    ? 'Submit vote'
-                    : 'Submit no suitable time'}
-              </Text>
-            </Button>
-          </View>
+              {responseMutation.isError ? (
+                <Text variant="caption" className="text-destructive">
+                  {responseMutation.error instanceof Error
+                    ? responseMutation.error.message
+                    : 'Could not save your vote.'}
+                </Text>
+              ) : null}
+              <Button
+                size="xl"
+                className="w-full"
+                disabled={responseMutation.isPending}
+                onPress={() => void handleSubmit()}>
+                <Text variant="emphasis">
+                  {responseMutation.isPending
+                    ? 'Saving…'
+                    : selectedSlotIds.length
+                      ? 'Submit vote'
+                      : 'Submit no suitable time'}
+                </Text>
+              </Button>
+            </View>
+          ) : null}
         </Pressable>
       </Pressable>
     </Modal>

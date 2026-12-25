@@ -4,6 +4,7 @@ import { Text } from '@/components/ui/text';
 import { useReplaceWeeklyAvailabilityMutation, useWeeklyAvailabilityQuery } from '@/lib/availability-queries';
 import { useApiAuth } from '@/lib/api-auth-context';
 import type { WeeklyBlock } from '@/lib/availability-api';
+import { clerkPublishableKey } from '@/components/auth/clerk-provider';
 import { useThemeColors } from '@/lib/theme';
 import DateTimePicker from '@expo/ui/community/datetime-picker';
 import { Plus, X } from 'lucide-react-native';
@@ -73,6 +74,7 @@ export function WeeklyAvailabilityEditor() {
   };
 
   if (query.data === undefined) {
+    if (!clerkPublishableKey) return <Text variant="secondary">Add the Clerk publishable key to sync weekly availability.</Text>;
     if (auth?.isLoaded && !auth.userId) return <Text variant="secondary">Sign in to manage weekly availability.</Text>;
     if (!auth?.isLoaded) return <Text variant="secondary">Loading account…</Text>;
     if (query.isLoading) return <Text variant="secondary">Loading weekly availability…</Text>;
@@ -113,7 +115,7 @@ export function WeeklyAvailabilityEditor() {
         <DateTimePicker value={pickerDraft} mode="time" presentation="dialog" accentColor={colors.primary} themeVariant={theme === 'dark' ? 'dark' : 'light'} onValueChange={(_, date) => date ? applyPicker(date) : setPicker(null)} onDismiss={() => setPicker(null)} />
       ) : (
         <Modal transparent animationType="fade" visible onRequestClose={() => setPicker(null)}>
-          <Pressable onPress={() => setPicker(null)} className="bg-black/50 flex-1 items-center justify-center px-5">
+          <Pressable onPress={() => setPicker(null)} className="bg-scrim/50 flex-1 items-center justify-center px-5">
             <Pressable onPress={(event) => event.stopPropagation()} className="bg-card border-border w-full rounded-2xl border p-4">
               <View className="flex-row items-center justify-between pb-3"><Button variant="link" size="sm" onPress={() => setPicker(null)}><Text>Cancel</Text></Button><Text variant="emphasis">Choose time</Text><Button variant="link" size="sm" onPress={() => applyPicker(pickerDraft)}><Text>Done</Text></Button></View>
               <DateTimePicker value={pickerDraft} mode="time" display="spinner" accentColor={colors.primary} themeVariant={theme === 'dark' ? 'dark' : 'light'} locale="en_GB" onValueChange={(_, date) => date && setPickerDraft(date)} />

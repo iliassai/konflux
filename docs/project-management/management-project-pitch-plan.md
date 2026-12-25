@@ -58,18 +58,20 @@ L’historique Git sert de preuve de l’ordre d’implémentation et des livrab
 
 | Diapo | Temps | Intervenant·e | Contenu | Preuve / visuel |
 | --- | ---: | --- | --- | --- |
-| 1. Konflux et l’équipe | 0:30 | Dev A | Présenter les deux membres et la question de gestion : comment organiser un projet à deux. | Icône ou capture réelle de l’application; noms réels. |
-| 2. Besoin et objectif | 0:50 | Dev A | Trouver un moment commun est difficile; partager tout son agenda pose un enjeu de confidentialité. Konflux aide un groupe à proposer, choisir et confirmer un horaire. | Petit scénario d’usage + écran calendrier/groupe. |
-| 3. Fonctionnalités et parcours | 0:55 | Dev A | Créer/rejoindre un groupe → proposer une activité → chercher des créneaux → voter → confirmer → retrouver le plan au calendrier. Distinguer les fonctionnalités connectées des fonctions à revérifier. | Diagramme de parcours et 2–3 captures. |
-| 4. Démarrage, rôles et méthode | 1:25 | Dev B | Idée initiale, faisabilité/backlog, présentation au professeur; Dev B PO/backlog et les deux membres développeurs; partie prenante académique; Agile itératif adapté avec cadence d’environ une semaine, sans daily. | Schéma simple des rôles et de la boucle hebdomadaire. |
-| 5. Comment nous planifiions | 1:10 | Dev B | À la revue de cours : retour et bilan, puis choix des éléments prioritaires du prochain sprint; synchronisations occasionnelles pendant la semaine; essai la veille. | Extrait des backlogs reconstitués; légende indiquant qu’ils sont reconstruits depuis Git. |
-| 6. Journal des sprints | 1:35 | Dev A | Prototype mobile → groupes/plans → design system et modèle de données → backend → intégrations mobiles. Citer les livrables sans réciter tous les commits. | Frise Oct.–Déc. avec semaines, livrables et quelques hashes de merges. |
-| 7. Exemple d’une boucle | 1:25 | Dev A puis Dev B | Prendre groupes → backend : maquette/store local, besoin d’identité/invitations, API/Clerk, connexion client et essai avec deux comptes. Expliquer le retour ou problème réellement vécu et l’ajustement. | Avant/après ou capture réelle; seulement si les deux membres valident le récit. |
-| 8. Difficultés et adaptation | 1:10 | Dev B | Choisir deux difficultés réellement vécues, par exemple réseau téléphone/API, retour Clerk/jeton, ou intégration mobile/backend; expliquer comment elles ont été isolées et reprises dans le travail. | Petit schéma problème → ajustement → résultat; secrets masqués. |
-| 9. Démonstration | 1:30 | Les deux | Démontrer un groupe puis un morceau stable du parcours de plan. Préparer comptes/état à l’avance et capture/vidéo de secours. | Démo courte ou enregistrement; ne pas afficher de jeton ni de fichier `.env`. |
-| 10. Bilan | 0:55 | Dev A puis Dev B | Apports, compétences acquises et une amélioration à apporter si le projet recommençait. | Trois leçons courtes liées à votre expérience. |
+| 1. Konflux et l’équipe | 0:35 | Dev A | Présenter les deux membres et la question de gestion : comment organiser un projet à deux. | Icône ou capture réelle de l’application; noms réels. |
+| 2. Besoin et objectif | 1:05 | Dev A | Trouver un moment commun est difficile; partager tout son agenda pose un enjeu de confidentialité. Konflux aide un groupe à proposer, choisir et confirmer un horaire. | Petit scénario d’usage + écran calendrier/groupe. |
+| 3. Fonctionnalités et parcours | 1:00 | Dev A | Créer/rejoindre un groupe → proposer une activité → chercher des créneaux → voter → confirmer → retrouver le plan au calendrier. Distinguer les fonctionnalités connectées des fonctions à revérifier. | Diagramme de parcours et 2–3 captures. |
+| 4. Démarrage, rôles et méthode | 1:25 | Dev A | Idée initiale, faisabilité et premier backlog, présentation au professeur; Dev B PO et les deux membres développeurs; professeur comme partie prenante académique. | Schéma simple des rôles et de la boucle hebdomadaire. |
+| 5. Comment nous planifiions | 1:40 | Dev A | À la revue de cours : retour et bilan, puis choix des priorités du prochain sprint; synchronisations occasionnelles pendant la semaine; essai la veille. | Extrait des backlogs reconstitués; légende indiquant qu’ils sont reconstruits depuis Git. |
+| 6. Product Backlog | 1:10 | Dev B | Expliquer les priorités et la traçabilité PB; distinguer le travail réalisé, connecté et encore en cours. | Extrait synthétique du backlog produit. |
+| 7. Sprint Backlogs | 1:20 | Dev B | Prototype mobile, groupes/plans, design system, modèle de données, backend et intégrations mobiles; préciser que les semaines sont reconstituées depuis Git. | Frise Oct.–Déc. avec livrables et quelques hashes de merges. |
+| 8. Exemple d’une boucle | 1:10 | Dev B | Prendre groupes → backend : prototype, besoin d’identité/invitations, API/Clerk, connexion client et essai avec deux comptes. Ajouter un retour réellement vécu, s’il est confirmé. | Avant/après ou capture réelle; récit à valider par l’équipe. |
+| 9. Résultats et limites | 1:05 | Dev B | Distinguer les incréments livrés des disponibilités/tâches encore en cours et du parcours complet à revérifier. | État réalisé / en cours / différé; ne pas déduire un test réussi d’un commit. |
+| 10. Bilan | 1:05 | Dev B | Apports, compétences acquises et une amélioration à apporter si le projet recommençait. | Trois leçons courtes liées à votre expérience. |
 
 **Total indicatif : 11 min 35 s.** Ajuster en répétition pour rester sous les 12 minutes, questions exclues.
+
+**Répartition des prises de parole dans le PowerPoint détaillé :** Dev A présente les diapositives 1 à 5, puis passe la parole à Dev B, qui présente les diapositives 6 à 10. Les notes comptent environ 429 mots pour A et 433 pour B; la démonstration et le rythme oral sont à chronométrer en répétition.
 
 ## 6. Proposition de récit pour la diapo 7
 
