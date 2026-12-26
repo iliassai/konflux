@@ -172,17 +172,19 @@ export function CalendarItemComposer({
       visible={visible}
       statusBarTranslucent
       onRequestClose={close}>
-      <View className={modalBackdropVariants({ alignment: 'bottom', strength: 'default' })}>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Close add item"
-          onPress={close}
-          className="flex-1"
-        />
-        <Pressable
-          onPress={(event) => event.stopPropagation()}
-          className={modalSurfaceVariants({ variant: 'formSheet' })}>
-          <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      <KeyboardAvoidingView
+        className="flex-1"
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
+        <View className={modalBackdropVariants({ alignment: 'center', strength: 'default' })}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Close add item"
+            onPress={close}
+            className="absolute inset-0"
+          />
+          <Pressable
+            onPress={(event) => event.stopPropagation()}
+            className={modalSurfaceVariants({ variant: 'formDialog' })}>
             {!clerkPublishableKey ? (
               <View className="gap-2 px-5 pt-5 pb-8">
                 <Text variant="dialogTitle">Sign-in is not configured</Text>
@@ -252,6 +254,7 @@ export function CalendarItemComposer({
                 </View>
 
                 <ScrollView
+                  style={{ flexShrink: 1 }}
                   keyboardShouldPersistTaps="handled"
                   showsVerticalScrollIndicator={false}
                   contentContainerClassName="gap-4 px-5 pb-4">
@@ -381,9 +384,9 @@ export function CalendarItemComposer({
                 </View>
               </>
             )}
-          </KeyboardAvoidingView>
-        </Pressable>
-      </View>
+          </Pressable>
+        </View>
+      </KeyboardAvoidingView>
 
       {pickerMode && Platform.OS === 'android' ? (
         <DateTimePicker

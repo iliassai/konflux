@@ -2,7 +2,7 @@ import { Text } from '@/components/ui/text';
 import { TodoList } from '@/components/todo-component';
 import { EventList } from '@/components/events/event-list';
 import { ScrollView, View } from 'react-native';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { CalendarHeader, type CalendarView } from '@/components/calendar/calendar-header';
 import { WeekDateSelector } from '@/components/calendar/week-date-selector';
 import { VotePromptCard } from '@/components/events/vote-prompt-card';
@@ -11,6 +11,8 @@ import { MonthDateSelector } from '@/components/calendar/month-date-selector';
 import { PlanVoteModal } from '@/components/events/plan-vote-modal';
 import { CalendarItemComposer } from '@/components/calendar/calendar-item-composer';
 import { useAllGroupPlansQuery, usePlanQuery } from '@/lib/plan-queries';
+import { addDays, startOfWeek, toCalendarDateKey } from '@/lib/calendar-dates';
+import { useCalendarItemsRangeQuery } from '@/lib/calendar-queries';
 import Animated, { FadeInDown, FadeOutUp, LinearTransition } from 'react-native-reanimated';
 import { Button } from '@/components/ui/button';
 
@@ -19,6 +21,27 @@ export default function CalendarScreen() {
   const [view, setView] = useState<CalendarView>('week');
   const [activeVotePlanId, setActiveVotePlanId] = useState<string | null>(null);
   const [isAddItemVisible, setIsAddItemVisible] = useState(false);
+  const gridStart =
+    view === 'week'
+      ? startOfWeek(selectedDate)
+      : startOfWeek(new Date(selectedDate.getFullYear(), selectedDate.getMonth(), 1));
+  const gridEnd = addDays(gridStart, view === 'week' ? 7 : 42);
+  const visibleCalendarItemsQuery = useCalendarItemsRangeQuery(gridStart, gridEnd);
+  const eventDateKeys = useMemo(() => {
+    const days = new Set<string>();
+    const items = visibleCalendarItemsQuery.data ?? [];
+
+    for (const item of items) {
+      const startsAt = new Date(item.startsAt);
+      const endsAt = new Date(item.endsAt);
+      for (let day = gridStart; day < gridEnd; day = addDays(day, 1)) {
+        const nextDay = addDays(day, 1);
+        if (startsAt < nextDay && endsAt > day) days.add(toCalendarDateKey(day));
+      }
+    }
+
+    return days;
+  }, [gridEnd, gridStart, visibleCalendarItemsQuery.data]);
   const plansQuery = useAllGroupPlansQuery('voting');
   const activeVotePlan =
     plansQuery.data.find(
@@ -45,9 +68,17 @@ export default function CalendarScreen() {
           exiting={FadeOutUp.duration(160)}
           layout={LinearTransition.duration(220)}>
           {view === 'week' ? (
-            <WeekDateSelector selectedDate={selectedDate} onDateChange={setSelectedDate} />
+            <WeekDateSelector
+              selectedDate={selectedDate}
+              onDateChange={setSelectedDate}
+              eventDateKeys={eventDateKeys}
+            />
           ) : (
-            <MonthDateSelector selectedDate={selectedDate} onDateChange={setSelectedDate} />
+            <MonthDateSelector
+              selectedDate={selectedDate}
+              onDateChange={setSelectedDate}
+              eventDateKeys={eventDateKeys}
+            />
           )}
         </Animated.View>
         {plansQuery.isError ? (

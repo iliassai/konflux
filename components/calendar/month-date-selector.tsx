@@ -2,18 +2,23 @@ import { CalendarDayCell } from '@/components/calendar/calendar-day-cell';
 import { Button } from '@/components/ui/button';
 import { Icon } from '@/components/ui/icon';
 import { Text } from '@/components/ui/text';
-import { addDays, addMonths, startOfWeek } from '@/lib/calendar-dates';
+import { addDays, addMonths, startOfWeek, toCalendarDateKey } from '@/lib/calendar-dates';
 import { ChevronLeft, ChevronRight } from 'lucide-react-native';
 import { View } from 'react-native';
 
 type MonthDateSelectorProps = {
   selectedDate: Date;
   onDateChange: (date: Date) => void;
+  eventDateKeys: ReadonlySet<string>;
 };
 
 const weekdayLetters = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
 
-export function MonthDateSelector({ selectedDate, onDateChange }: MonthDateSelectorProps) {
+export function MonthDateSelector({
+  selectedDate,
+  onDateChange,
+  eventDateKeys,
+}: MonthDateSelectorProps) {
   const firstOfMonth = new Date(selectedDate.getFullYear(), selectedDate.getMonth(), 1);
   const gridStart = startOfWeek(firstOfMonth);
   const dates = Array.from({ length: 42 }, (_, index) => addDays(gridStart, index));
@@ -29,10 +34,12 @@ export function MonthDateSelector({ selectedDate, onDateChange }: MonthDateSelec
           accessibilityLabel="Previous month"
           onPress={() => changeMonth(-1)}
           className="size-9 px-0 py-0">
-          <Icon as={ChevronLeft} className="size-5 text-muted-foreground" />
+          <Icon as={ChevronLeft} className="text-muted-foreground size-5" />
         </Button>
         <Text variant="emphasis">
-          {new Intl.DateTimeFormat('en-US', { month: 'long', year: 'numeric' }).format(selectedDate)}
+          {new Intl.DateTimeFormat('en-US', { month: 'long', year: 'numeric' }).format(
+            selectedDate
+          )}
         </Text>
         <Button
           variant="ghost"
@@ -40,7 +47,7 @@ export function MonthDateSelector({ selectedDate, onDateChange }: MonthDateSelec
           accessibilityLabel="Next month"
           onPress={() => changeMonth(1)}
           className="size-9 px-0 py-0">
-          <Icon as={ChevronRight} className="size-5 text-muted-foreground" />
+          <Icon as={ChevronRight} className="text-muted-foreground size-5" />
         </Button>
       </View>
 
@@ -68,7 +75,10 @@ export function MonthDateSelector({ selectedDate, onDateChange }: MonthDateSelec
                   selected={selected}
                   today={isToday}
                   outsideMonth={!inCurrentMonth}
-                  accessibilityLabel={new Intl.DateTimeFormat('en-US', { dateStyle: 'full' }).format(date)}
+                  hasEvent={eventDateKeys.has(toCalendarDateKey(date))}
+                  accessibilityLabel={new Intl.DateTimeFormat('en-US', {
+                    dateStyle: 'full',
+                  }).format(date)}
                   onPress={() => onDateChange(date)}
                 />
               );

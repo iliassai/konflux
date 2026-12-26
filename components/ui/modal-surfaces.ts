@@ -21,10 +21,11 @@ const modalBackdropVariants = cva('flex-1', {
 const modalSurfaceVariants = cva('bg-background', {
   variants: {
     variant: {
-      sheet: 'gap-3 rounded-t-2xl px-5 pb-8 pt-5',
-      largeSheet: 'max-h-[85%] rounded-t-3xl px-5 pb-8 pt-4',
+      sheet: 'gap-3 rounded-t-2xl px-5 pt-5 pb-8',
+      largeSheet: 'max-h-[85%] rounded-t-3xl px-5 pt-4 pb-8',
       formSheet: 'max-h-[92%] rounded-t-3xl',
-      dialog: 'w-full max-w-sm rounded-2xl px-3 pb-5 pt-4',
+      formDialog: 'max-h-[94%] w-full max-w-md rounded-3xl',
+      dialog: 'w-full max-w-sm rounded-2xl px-3 pt-4 pb-5',
     },
   },
   defaultVariants: {

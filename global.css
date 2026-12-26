@@ -5,6 +5,9 @@
 /* Native props read these same variables through useThemeColors in lib/theme.ts. */
 @theme {
   --color-background: #ECEFF4;
+  --color-splash-background: #ECEFF4;
+  --color-splash-track: #C5CCD9;
+  --color-splash-indicator: #49688E;
   --color-surface: #E5E9F0;
   --color-foreground: #2E3440;
   --color-primary: #49688E;

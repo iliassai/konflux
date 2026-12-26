@@ -6,23 +6,31 @@ import {
   type CalendarEventRequest,
 } from '@/lib/calendar-api';
 
-function dayRange(date: Date) {
-  const from = new Date(date);
+function dateRange(fromDate: Date, toDate: Date) {
+  const from = new Date(fromDate);
   from.setHours(0, 0, 0, 0);
-  const to = new Date(from);
-  to.setDate(to.getDate() + 1);
+  const to = new Date(toDate);
+  to.setHours(0, 0, 0, 0);
   return { from: from.toISOString(), to: to.toISOString() };
 }
 
-export function useCalendarItemsQuery(date: Date) {
+export function useCalendarItemsRangeQuery(fromDate: Date, toDate: Date) {
   const auth = useApiAuth();
-  const range = dayRange(date);
+  const range = dateRange(fromDate, toDate);
   return useQuery({
     queryKey: ['calendar-items', auth?.userId ?? null, range.from, range.to],
     enabled: auth?.isLoaded === true && Boolean(auth.userId),
     queryFn: async ({ signal }) =>
       (await getCalendarItems(auth?.getToken ?? null, range.from, range.to, signal)).data,
   });
+}
+
+export function useCalendarItemsQuery(date: Date) {
+  const from = new Date(date);
+  from.setHours(0, 0, 0, 0);
+  const to = new Date(from);
+  to.setDate(to.getDate() + 1);
+  return useCalendarItemsRangeQuery(from, to);
 }
 
 export function useCreateCalendarEventMutation() {

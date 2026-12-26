@@ -9,12 +9,22 @@ import { ThemeProvider } from 'expo-router/react-navigation';
 import { StatusBar } from 'expo-status-bar';
 import { useAuth } from '@clerk/expo';
 import { useUniwind } from 'uniwind';
+import * as SplashScreen from 'expo-splash-screen';
+import { Platform } from 'react-native';
+import { useEffect } from 'react';
+import { StartupSplash } from '@/components/ui/startup-splash';
+
+if (Platform.OS !== 'web') void SplashScreen.preventAutoHideAsync();
 
 export { ErrorBoundary } from 'expo-router';
 
 export default function RootLayout() {
   const { theme } = useUniwind();
   const palette = useThemeColors();
+
+  useEffect(() => {
+    if (Platform.OS !== 'web') void SplashScreen.hideAsync();
+  }, []);
 
   return (
     <QueryClientProvider client={queryClient}>
@@ -30,6 +40,8 @@ export default function RootLayout() {
 
 function ClerkRoutes() {
   const { isLoaded, isSignedIn } = useAuth({ treatPendingAsSignedOut: false });
+
+  if (!isLoaded) return <StartupSplash />;
 
   return <RouteStack clerkEnabled isLoaded={isLoaded} isSignedIn={Boolean(isSignedIn)} />;
 }

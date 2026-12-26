@@ -12,7 +12,15 @@ import { useApiAuth } from '@/lib/api-auth-context';
 import type { TodoItem, TodoVisibility } from '@/lib/todos-api';
 import { clerkPublishableKey } from '@/components/auth/clerk-provider';
 import { useState } from 'react';
-import { Alert, Modal, Pressable, View } from 'react-native';
+import {
+  Alert,
+  KeyboardAvoidingView,
+  Modal,
+  Platform,
+  Pressable,
+  ScrollView,
+  View,
+} from 'react-native';
 
 const visibilityOptions: { value: TodoVisibility; label: string }[] = [
   { value: 'hidden', label: 'Private' },
@@ -59,34 +67,74 @@ function TodoEditor({ todo, onClose }: { todo: TodoItem; onClose: () => void }) 
 
   return (
     <Modal transparent animationType="fade" visible onRequestClose={onClose}>
-      <Pressable onPress={onClose} className={modalBackdropVariants({ alignment: 'bottom', strength: 'default' })}>
-        <Pressable onPress={(event) => event.stopPropagation()} className={modalSurfaceVariants({ variant: 'formSheet' })}>
-          <View className="gap-4 px-5 pt-5 pb-7">
-            <Text variant="dialogTitle">Edit to-do</Text>
-            <TextField accessibilityLabel="To-do title" value={title} onChangeText={setTitle} maxLength={200} />
-            <View className="gap-2">
-              <Text variant="sectionLabel">DUE DATE · OPTIONAL</Text>
-              <TextField accessibilityLabel="Due date" value={dueDate} onChangeText={setDueDate} placeholder="YYYY-MM-DD" maxLength={10} keyboardType="numbers-and-punctuation" />
-              {!dueDateValid ? <Text variant="captionEmphasis">Enter a valid date in YYYY-MM-DD format.</Text> : null}
-            </View>
-            <View className="gap-2">
-              <Text variant="sectionLabel">VISIBILITY</Text>
-              <View className="flex-row flex-wrap gap-2">
-                {visibilityOptions.map((option) => (
-                  <ProposalChoiceChip key={option.value} label={option.label} selected={visibility === option.value} onPress={() => setVisibility(option.value)} />
-                ))}
+      <KeyboardAvoidingView
+        className="flex-1"
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
+        <View className={modalBackdropVariants({ alignment: 'center', strength: 'default' })}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Close edit to-do"
+            onPress={onClose}
+            className="absolute inset-0"
+          />
+          <Pressable
+            onPress={(event) => event.stopPropagation()}
+            className={modalSurfaceVariants({ variant: 'formDialog' })}>
+            <ScrollView
+              style={{ flexShrink: 1 }}
+              keyboardShouldPersistTaps="handled"
+              showsVerticalScrollIndicator={false}
+              contentContainerClassName="gap-4 px-5 py-5">
+              <Text variant="dialogTitle">Edit to-do</Text>
+              <TextField
+                accessibilityLabel="To-do title"
+                value={title}
+                onChangeText={setTitle}
+                maxLength={200}
+              />
+              <View className="gap-2">
+                <Text variant="sectionLabel">DUE DATE · OPTIONAL</Text>
+                <TextField
+                  accessibilityLabel="Due date"
+                  value={dueDate}
+                  onChangeText={setDueDate}
+                  placeholder="YYYY-MM-DD"
+                  maxLength={10}
+                  keyboardType="numbers-and-punctuation"
+                />
+                {!dueDateValid ? (
+                  <Text variant="captionEmphasis">Enter a valid date in YYYY-MM-DD format.</Text>
+                ) : null}
               </View>
-            </View>
-            {update.error ? <Text variant="captionEmphasis">{update.error.message}</Text> : null}
-            <View className="flex-row gap-3">
-              <Button variant="outline" className="flex-1" onPress={onClose}><Text>Cancel</Text></Button>
-              <Button className="flex-1" disabled={!title.trim() || !dueDateValid || update.isPending} onPress={() => void save()}>
-                <Text>{update.isPending ? 'Saving…' : 'Save'}</Text>
-              </Button>
-            </View>
-          </View>
-        </Pressable>
-      </Pressable>
+              <View className="gap-2">
+                <Text variant="sectionLabel">VISIBILITY</Text>
+                <View className="flex-row flex-wrap gap-2">
+                  {visibilityOptions.map((option) => (
+                    <ProposalChoiceChip
+                      key={option.value}
+                      label={option.label}
+                      selected={visibility === option.value}
+                      onPress={() => setVisibility(option.value)}
+                    />
+                  ))}
+                </View>
+              </View>
+              {update.error ? <Text variant="captionEmphasis">{update.error.message}</Text> : null}
+              <View className="flex-row gap-3">
+                <Button variant="outline" className="flex-1" onPress={onClose}>
+                  <Text>Cancel</Text>
+                </Button>
+                <Button
+                  className="flex-1"
+                  disabled={!title.trim() || !dueDateValid || update.isPending}
+                  onPress={() => void save()}>
+                  <Text>{update.isPending ? 'Saving…' : 'Save'}</Text>
+                </Button>
+              </View>
+            </ScrollView>
+          </Pressable>
+        </View>
+      </KeyboardAvoidingView>
     </Modal>
   );
 }
